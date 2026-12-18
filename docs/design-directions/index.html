@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Әуен каталогы: дизайн бағыттары</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=Onest:wght@400;500;600;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #E7E7E4; font-family: "Golos Text", system-ui, sans-serif; color: #1B1B1B; padding: 40px 32px 64px; }
+  .page-head { max-width: 1240px; margin: 0 auto 32px; }
+  .page-head h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+  .page-head p { font-size: 16px; color: #4A4A48; max-width: 70ch; line-height: 1.5; }
+  .row { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; max-width: 1300px; margin: 0 auto; }
+  .col { width: 375px; }
+  .label { margin-bottom: 16px; }
+  .label h2 { font-size: 20px; font-weight: 600; }
+  .label p { font-size: 14px; color: #4A4A48; line-height: 1.45; margin-top: 4px; min-height: 60px; }
+  .phone { width: 375px; height: 812px; border-radius: 40px; overflow: hidden; position: relative; box-shadow: 0 24px 48px -12px rgba(0,0,0,.28), 0 0 0 10px #1B1B1B; }
+  .status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 14px; font-weight: 600; }
+  .status .dots { display: flex; gap: 6px; align-items: center; }
+  .status .dots i { display: block; width: 16px; height: 10px; border-radius: 2px; background: currentColor; opacity: .85; }
+  img { display: block; object-fit: cover; }
+  svg { display: block; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ============ A. Түнгі сахна ============ */
+  .a { background: #121212; color: #F2EFEA; font-family: "Golos Text", sans-serif; }
+  .a .search { margin: 4px 16px 0; height: 48px; border-radius: 24px; background: #242424; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #F2EFEA; font-size: 16px; }
+  .a .search svg { color: #A8A39B; }
+  .a .chips { display: flex; gap: 8px; padding: 16px 16px 0; }
+  .a .chip { height: 32px; padding: 0 14px; border-radius: 16px; font-size: 14px; display: flex; align-items: center; background: #242424; color: #C9C4BC; }
+  .a .chip.on { background: #F2EFEA; color: #121212; font-weight: 600; }
+  .a .hero { margin: 16px 16px 0; border-radius: 20px; background: #5A3B2E; padding: 16px; display: flex; gap: 16px; align-items: flex-end; }
+  .a .hero img { width: 112px; height: 112px; border-radius: 12px; }
+  .a .hero .k { font-size: 13px; color: #E8D3C7; }
+  .a .hero h3 { font-family: "Unbounded", sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; margin: 4px 0 6px; }
+  .a .hero .s { font-size: 14px; color: #E8D3C7; }
+  .a .playbtn { width: 48px; height: 48px; border-radius: 24px; background: #F2EFEA; color: #121212; display: grid; place-items: center; flex: none; margin-left: auto; }
+  .a h4 { font-family: "Unbounded", sans-serif; font-size: 16px; font-weight: 500; padding: 24px 16px 12px; }
+  .a .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 0 16px; }
+  .a .grid img { width: 100%; aspect-ratio: 1; border-radius: 10px; }
+  .a .grid .t { font-size: 13px; margin-top: 6px; }
+  .a .grid .y { font-size: 12px; color: #A8A39B; }
+  .a .tr { display: flex; gap: 12px; align-items: center; padding: 8px 16px; }
+  .a .tr img { width: 48px; height: 48px; border-radius: 8px; }
+  .a .tr .n { font-size: 15px; }
+  .a .tr .m { font-size: 13px; color: #A8A39B; margin-top: 2px; }
+  .a .tr .d { margin-left: auto; font-size: 13px; color: #A8A39B; }
+  .a .tr.now .n { color: #F0B58F; font-weight: 600; }
+  .a .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: #121212; border-top: 1px solid #2A2A2A; display: flex; justify-content: space-around; padding-top: 10px; }
+  .a .nav div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #A8A39B; }
+  .a .nav .on { color: #F2EFEA; font-weight: 600; }
+
+  /* ============ B. Дискография сызығы ============ */
+  .b { background: #FBFAF7; color: #16181D; font-family: "Onest", sans-serif; }
+  .b .top { display: flex; align-items: center; gap: 12px; padding: 4px 16px 0; }
+  .b .search { flex: 1; height: 44px; border: 1.5px solid #16181D; border-radius: 10px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 16px; }
+  .b .offline { margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px; background: #FFF1C9; color: #4A3A00; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+  .b .offline b { margin-left: auto; font-weight: 600; color: #16181D; text-decoration: underline; text-underline-offset: 3px; }
+  .b .artist { display: flex; gap: 14px; align-items: center; padding: 20px 16px 4px; }
+  .b .artist img { width: 64px; height: 64px; border-radius: 32px; }
+  .b .artist h3 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+  .b .artist .s { font-size: 14px; color: #5B5F68; margin-top: 4px; }
+  .b .tabs { display: flex; gap: 20px; padding: 16px 16px 0; border-bottom: 1px solid #E3E1DB; font-size: 15px; }
+  .b .tabs div { padding-bottom: 10px; color: #5B5F68; }
+  .b .tabs .on { color: #16181D; font-weight: 600; border-bottom: 3px solid #D9480F; }
+  .b .rail { position: relative; padding: 8px 16px 0 16px; }
+  .b .year { display: flex; align-items: center; gap: 10px; padding: 14px 0 8px; }
+  .b .year span { font-size: 22px; font-weight: 800; color: #D9480F; font-variant-numeric: tabular-nums; width: 64px; }
+  .b .year hr { flex: 1; border: 0; border-top: 1px solid #E3E1DB; }
+  .b .rel { display: flex; gap: 12px; align-items: center; padding: 6px 0 6px 64px; }
+  .b .rel img { width: 56px; height: 56px; border-radius: 6px; }
+  .b .rel .n { font-size: 15px; font-weight: 500; }
+  .b .rel .m { font-size: 13px; color: #5B5F68; margin-top: 2px; }
+  .b .rel .r { margin-left: auto; font-size: 13px; font-weight: 600; color: #16181D; display: flex; gap: 2px; align-items: center; }
+  .b .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: #FBFAF7; border-top: 1px solid #E3E1DB; display: flex; justify-content: space-around; padding-top: 10px; }
+  .b .nav div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5B5F68; }
+  .b .nav .on { color: #D9480F; font-weight: 600; }
+
+  /* ============ C. Көк аспан, превью-плеер ============ */
+  .c { background: #EEF6FA; color: #0B2540; font-family: "Rubik", sans-serif; }
+  .c .head { background: #0A7AB8; color: #fff; padding: 4px 16px 20px; border-radius: 0 0 28px 28px; }
+  .c .head h3 { font-size: 24px; font-weight: 700; margin: 6px 0 14px; }
+  .c .search { height: 48px; border-radius: 14px; background: #fff; color: #0B2540; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 16px; }
+  .c .seg { display: flex; background: #D6E8F2; margin: 16px 16px 4px; border-radius: 12px; padding: 4px; font-size: 14px; }
+  .c .seg div { flex: 1; text-align: center; padding: 8px 0; border-radius: 9px; color: #3A5670; }
+  .c .seg .on { background: #fff; color: #0B2540; font-weight: 600; }
+  .c .tr { display: flex; gap: 12px; align-items: center; padding: 8px 16px; }
+  .c .cover { position: relative; width: 52px; height: 52px; flex: none; }
+  .c .cover img { width: 52px; height: 52px; border-radius: 26px; }
+  .c .cover svg { position: absolute; inset: -5px; }
+  .c .tr .n { font-size: 15px; font-weight: 500; }
+  .c .tr .m { font-size: 13px; color: #4A6680; margin-top: 2px; }
+  .c .tr .d { margin-left: auto; font-size: 13px; color: #4A6680; }
+  .c .tr.now { background: #fff; margin: 4px 8px; padding: 8px; border-radius: 16px; }
+  .c .tr.now .n { color: #0A7AB8; font-weight: 600; }
+  .c .add { margin-left: auto; width: 36px; height: 36px; border-radius: 18px; border: 1.5px solid #9DBCD0; display: grid; place-items: center; color: #0B2540; flex: none; }
+  .c .mini { position: absolute; left: 8px; right: 8px; bottom: 88px; height: 64px; border-radius: 18px; background: #0B2540; color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+  .c .mini img { width: 44px; height: 44px; border-radius: 10px; }
+  .c .mini .n { font-size: 14px; font-weight: 600; }
+  .c .wave { display: flex; gap: 2px; align-items: center; height: 18px; margin-top: 4px; }
+  .c .wave i { display: block; width: 3px; border-radius: 2px; background: #FFC93C; }
+  .c .wave i.off { background: #3C5671; }
+  .c .mini .time { font-size: 13px; color: #FFC93C; font-weight: 600; margin-left: auto; }
+  .c .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: #fff; display: flex; justify-content: space-around; padding-top: 10px; border-top: 1px solid #D6E8F2; }
+  .c .nav div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #4A6680; }
+  .c .nav .on { color: #0A7AB8; font-weight: 600; }
+
+  .note { max-width: 1240px; margin: 40px auto 0; font-size: 14px; color: #4A4A48; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>Әуен каталогы: үш дизайн бағыты</h1>
+  <p>Бір экран (іздеу, «dimash») үш түрлі шешіммен. Бағыттар түсімен ғана емес, бірінші экранда не басты орында тұратынымен де ерекшеленеді. Деректер мен мұқабалар iTunes-тен алынған.</p>
+</div>
+
+<div class="row">
+
+  <!-- ===================== A ===================== -->
+  <div class="col">
+    <div class="label">
+      <h2>A. Түнгі сахна</h2>
+      <p>Мұқабалар басты орында. Үстіңгі нәтиже карточкасының түсі альбом мұқабасынан алынады, сондықтан әр іздеу өз реңкімен ашылады.</p>
+    </div>
+    <div class="phone a">
+      <div class="status"><span class="tnum">21:40</span><span class="dots"><i></i><i></i></span></div>
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        dimash
+      </div>
+      <div class="chips">
+        <div class="chip on">Барлығы</div><div class="chip">Тректер</div><div class="chip">Альбомдар</div>
+      </div>
+      <div class="hero">
+        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/50/b8/a0/50b8a0d3-7dbf-7d32-a277-1837fc84c55e/bastau.jpg/600x600bb.jpg" alt="">
+        <div style="min-width:0">
+          <div class="k">Ең жақсы сәйкестік</div>
+          <h3>BASTAU Live</h3>
+          <div class="s">Dimash Qudaibergen<br><span class="tnum">2018, 14 трек</span></div>
+        </div>
+        <div class="playbtn" aria-label="Превьюді тыңдау">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
+        </div>
+      </div>
+      <h4>Альбомдар</h4>
+      <div class="grid">
+        <div><img src="https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d8/23/81/d823813b-ff05-4bb2-e058-c0e2fe4fe2ed/ID.jpg/600x600bb.jpg" alt=""><div class="t clip">iD</div><div class="y tnum">2019</div></div>
+        <div><img src="https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/42/91/9f/42919f8a-bafe-3640-073c-c1afa793fcd9/cover.jpg/600x600bb.jpg" alt=""><div class="t clip">When I’ve Got You</div><div class="y tnum">2024</div></div>
+        <div><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/58/ff/55/58ff5551-7f67-5046-8875-ed7adc8da054/cover.jpg/600x600bb.jpg" alt=""><div class="t clip">Aqquym</div><div class="y tnum">2019</div></div>
+      </div>
+      <h4>Тректер</h4>
+      <div class="tr now">
+        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/c9/a2/bbc9a259-b90e-0d9c-5ecd-b3676c2c8cc3/screaming.jpg/600x600bb.jpg" alt="">
+        <div style="min-width:0"><div class="n clip">Screaming</div><div class="m clip">Превью ойнап тұр</div></div>
+        <div class="d tnum">0:18</div>
+      </div>
+      <div class="tr">
+        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d8/23/81/d823813b-ff05-4bb2-e058-c0e2fe4fe2ed/ID.jpg/600x600bb.jpg" alt="">
+        <div style="min-width:0"><div class="n clip">War and Peace</div><div class="m clip">Dimash Qudaibergen</div></div>
+        <div class="d tnum">5:00</div>
+      </div>
+      <div class="nav">
+        <div class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Іздеу</div>
+        <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h11M4 12h11M4 18h7"/><circle cx="18" cy="17" r="2.5"/><path d="M20.5 17V7"/></svg>Плейлисттер</div>
+        <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="m9 12 5-5 2 2-5 5H9z"/></svg>Рецензиялар</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== B ===================== -->
+  <div class="col">
+    <div class="label">
+      <h2>B. Дискография сызығы</h2>
+      <p>Орындаушы басты орында: релиздер жыл бойынша уақыт сызығына тізіледі. Рецензия бағасы тізімнің өзінде көрінеді.</p>
+    </div>
+    <div class="phone b">
+      <div class="status"><span class="tnum">14:05</span><span class="dots"><i></i><i></i></span></div>
+      <div class="top">
+        <div class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          dimash
+        </div>
+      </div>
+      <div class="offline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M8.5 8.5A5 5 0 0 0 6 13H5a4 4 0 0 0 0 8h12m3.5-1.5A4 4 0 0 0 18 13h-1a7 7 0 0 0-6.7-5"/></svg>
+        Интернет жоқ: сақталған нәтижелер
+        <b>Қайталау</b>
+      </div>
+      <div class="artist">
+        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/42/91/9f/42919f8a-bafe-3640-073c-c1afa793fcd9/cover.jpg/600x600bb.jpg" alt="">
+        <div><h3>Dimash<br>Qudaibergen</h3><div class="s tnum">7 релиз, 2017–2024</div></div>
+      </div>
+      <div class="tabs"><div class="on">Релиздер</div><div>Тректер</div></div>
+      <div class="rail">
+        <div class="year"><span>2024</span><hr></div>
+        <div class="rel">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/42/91/9f/42919f8a-bafe-3640-073c-c1afa793fcd9/cover.jpg/600x600bb.jpg" alt="">
+          <div style="min-width:0"><div class="n clip">When I’ve Got You</div><div class="m">Сингл</div></div>
+        </div>
+        <div class="year"><span>2019</span><hr></div>
+        <div class="rel">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d8/23/81/d823813b-ff05-4bb2-e058-c0e2fe4fe2ed/ID.jpg/600x600bb.jpg" alt="">
+          <div style="min-width:0"><div class="n clip">iD</div><div class="m tnum">Альбом, 11 трек</div></div>
+          <div class="r tnum"><svg width="14" height="14" viewBox="0 0 24 24" fill="#D9480F"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>5</div>
+        </div>
+        <div class="rel">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/58/ff/55/58ff5551-7f67-5046-8875-ed7adc8da054/cover.jpg/600x600bb.jpg" alt="">
+          <div style="min-width:0"><div class="n clip">Aqquym</div><div class="m">Сингл</div></div>
+        </div>
+        <div class="year"><span>2018</span><hr></div>
+        <div class="rel">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/50/b8/a0/50b8a0d3-7dbf-7d32-a277-1837fc84c55e/bastau.jpg/600x600bb.jpg" alt="">
+          <div style="min-width:0"><div class="n clip">BASTAU Live</div><div class="m tnum">Альбом, 14 трек</div></div>
+          <div class="r tnum"><svg width="14" height="14" viewBox="0 0 24 24" fill="#D9480F"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>4</div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Іздеу</div>
+        <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h11M4 12h11M4 18h7"/><circle cx="18" cy="17" r="2.5"/><path d="M20.5 17V7"/></svg>Плейлисттер</div>
+        <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="m9 12 5-5 2 2-5 5H9z"/></svg>Рецензиялар</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== C ===================== -->
+  <div class="col">
+    <div class="label">
+      <h2>C. Аспан мен превью</h2>
+      <p>Тыңдау басты орында: мұқаба айналасындағы сақина 30 секундтық превьюдің қалған уақытын көрсетеді, ал мини-плеер барлық бетте тұрады.</p>
+    </div>
+    <div class="phone c">
+      <div class="head">
+        <div class="status" style="padding:0 12px"><span class="tnum">09:12</span><span class="dots"><i></i><i></i></span></div>
+        <h3>Не тыңдаймыз?</h3>
+        <div class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          dimash
+        </div>
+      </div>
+      <div class="seg"><div class="on">Тректер</div><div>Альбомдар</div></div>
+
+      <div class="tr now">
+        <div class="cover">
+          <img src="https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/c9/a2/bbc9a259-b90e-0d9c-5ecd-b3676c2c8cc3/screaming.jpg/600x600bb.jpg" alt="">
+          <svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="29" fill="none" stroke="#D6E8F2" stroke-width="3"/><circle cx="31" cy="31" r="29" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="72.9" transform="rotate(-90 31 31)"/></svg>
+        </div>
+        <div style="min-width:0"><div class="n clip">Screaming</div><div class="m clip">Dimash Qudaibergen</div></div>
+        <div class="d tnum" style="color:#0A7AB8;font-weight:600">0:12</div>
+      </div>
+      <div class="tr">
+        <div class="cover"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d8/23/81/d823813b-ff05-4bb2-e058-c0e2fe4fe2ed/ID.jpg/600x600bb.jpg" alt=""></div>
+        <div style="min-width:0"><div class="n clip">War and Peace</div><div class="m clip">iD</div></div>
+        <div class="add" aria-label="Плейлистке қосу"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </div>
+      <div class="tr">
+        <div class="cover"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/42/91/9f/42919f8a-bafe-3640-073c-c1afa793fcd9/cover.jpg/600x600bb.jpg" alt=""></div>
+        <div style="min-width:0"><div class="n clip">When I’ve Got You</div><div class="m clip">Сингл, 2024</div></div>
+        <div class="add" aria-label="Плейлистке қосу"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </div>
+      <div class="tr">
+        <div class="cover"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/58/ff/55/58ff5551-7f67-5046-8875-ed7adc8da054/cover.jpg/600x600bb.jpg" alt=""></div>
+        <div style="min-width:0"><div class="n clip">Aqquym</div><div class="m clip">Сингл, 2019</div></div>
+        <div class="add" aria-label="Плейлистке қосу"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </div>
+      <div class="tr">
+        <div class="cover"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/50/b8/a0/50b8a0d3-7dbf-7d32-a277-1837fc84c55e/bastau.jpg/600x600bb.jpg" alt=""></div>
+        <div style="min-width:0"><div class="n clip">An Unforgettable Day</div><div class="m clip">BASTAU Live</div></div>
+        <div class="add" aria-label="Плейлистке қосу"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+      </div>
+
+      <div class="mini">
+        <img src="https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/c9/a2/bbc9a259-b90e-0d9c-5ecd-b3676c2c8cc3/screaming.jpg/600x600bb.jpg" alt="">
+        <div style="min-width:0"><div class="n clip">Screaming</div>
+          <div class="wave" id="wave"></div>
+        </div>
+        <div class="time tnum">0:18 / 0:30</div>
+      </div>
+      <div class="nav">
+        <div class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Іздеу</div>
+        <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h11M4 12h11M4 18h7"/><circle cx="18" cy="17" r="2.5"/><path d="M20.5 17V7"/></svg>Плейлисттер</div>
+        <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="m9 12 5-5 2 2-5 5H9z"/></svg>Рецензиялар</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="note">Шрифттер: A – Unbounded + Golos Text, B – Onest, C – Rubik. Үшеуі де қазақ әріптерін (ә, ғ, қ, ң, ө, ұ, ү, һ, і) қолдайды. Мұқабалар: iTunes Search API.</p>
+
+<script>
+  // Мини-плеердегі толқын: 60% тыңдалды (0:18 / 0:30)
+  const heights = [6,10,14,8,16,12,18,9,13,17,7,15,11,18,10,6,14,12,16,8,13,9,17,11,7,15,10,14];
+  const wave = document.getElementById('wave');
+  heights.forEach((h, i) => {
+    const bar = document.createElement('i');
+    bar.style.height = h + 'px';
+    if (i >= Math.round(heights.length * 0.6)) bar.className = 'off';
+    wave.appendChild(bar);
+  });
+</script>
+</body>
+</html>

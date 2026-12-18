@@ -1,0 +1,31 @@
+package kz.student.muzkatalog.player
+
+import kotlinx.coroutines.flow.StateFlow
+import kz.student.muzkatalog.domain.model.Track
+
+/** Плеердің күйі. track == null болса, мини-плеер көрінбейді. */
+data class PlayerState(
+    val track: Track? = null,
+    val isPlaying: Boolean = false,
+    val isLoading: Boolean = false,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val hasError: Boolean = false
+) {
+    /** 0f..1f: превью сақинасы мен прогресс сызығы үшін. */
+    val progress: Float
+        get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+}
+
+/**
+ * 30 секундтық превью ойнатқыш. Интерфейс болғандықтан, тестте
+ * MediaPlayer-сіз жалған нұсқасын қолдана аламыз.
+ */
+interface PreviewPlayer {
+    val state: StateFlow<PlayerState>
+
+    /** Басқа трек болса – соны бастайды, сол трек болса – кідіртеді/жалғастырады. */
+    fun play(track: Track)
+    fun togglePause()
+    fun stop()
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Әуен каталогы иконкасы: «Ә» әрпі (Montserrat Bold) және превью сақинасы. tools/make_icon.py шығарған. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54,27.0 A27.0,27.0 0 1,1 27.0,54" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <path android:pathData="M53.79 69.00Q50.77 69.00 48.01 68.01Q45.26 67.01 43.10 65.13Q40.95 63.24 39.70 60.48Q38.46 57.73 38.46 54.17Q38.46 53.50 38.52 52.82Q38.59 52.14 38.71 51.47H62.41Q61.91 49.32 60.59 47.81Q59.26 46.29 57.42 45.48Q55.57 44.68 53.50 44.68Q51.51 44.68 49.50 45.51Q47.49 46.33 45.75 48.03L40.91 43.93Q43.52 41.44 46.87 40.22Q50.23 39.00 53.59 39.00Q56.69 39.00 59.55 39.97Q62.41 40.95 64.65 42.85Q66.89 44.76 68.21 47.54Q69.54 50.31 69.54 53.96Q69.54 57.56 68.23 60.36Q66.93 63.16 64.71 65.08Q62.49 67.01 59.68 68.01Q56.86 69.00 53.79 69.00ZM62.58 55.99H45.38Q45.71 58.35 46.94 59.99Q48.16 61.62 49.96 62.49Q51.76 63.36 53.83 63.36Q55.91 63.36 57.75 62.49Q59.59 61.62 60.86 59.97Q62.12 58.31 62.58 55.99Z" android:fillColor="#FFFFFFFF"/>
+</vector>

@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Әуен каталогы</string>
+
+    <!-- Навигация -->
+    <string name="nav_search">Іздеу</string>
+    <string name="nav_playlists">Плейлисттер</string>
+    <string name="nav_reviews">Рецензиялар</string>
+    <string name="back">Артқа</string>
+
+    <!-- Іздеу -->
+    <string name="search_hint">Орындаушы, ән немесе альбом</string>
+    <string name="search_clear">Іздеуді тазалау</string>
+    <string name="filter_all">Барлығы</string>
+    <string name="tab_tracks">Тректер</string>
+    <string name="tab_albums">Альбомдар</string>
+    <string name="search_idle_title">Музыка іздеу</string>
+    <string name="search_idle_body">Орындаушының не әннің атын жазыңыз, мысалы: Dimash</string>
+    <string name="search_empty_title">Ештеңе табылмады</string>
+    <string name="search_empty_body">Басқа сөзбен іздеп көріңіз немесе сүзгіні «Барлығы» деп ауыстырыңыз</string>
+    <string name="top_result">Ең жақсы сәйкестік</string>
+    <string name="see_all">Барлығын көру</string>
+    <string name="album_meta">%1$d, %2$d трек</string>
+    <string name="album_meta_tracks">%1$d трек</string>
+    <string name="kind_album">Альбом</string>
+    <string name="kind_track">Трек</string>
+    <string name="offline_banner">Интернет жоқ, сақталған нәтижелер көрсетіліп тұр</string>
+    <string name="loading">Жүктелуде</string>
+    <string name="tracks_count">Тректер: %1$d</string>
+
+    <!-- Қателер: себебі және не істеу керек -->
+    <string name="retry">Қайталау</string>
+    <string name="error_no_internet_title">Интернет жоқ</string>
+    <string name="error_no_internet_body">Wi-Fi немесе мобильді интернетті тексеріп, қайталаңыз</string>
+    <string name="error_timeout_title">Сервер ұзақ жауап бермеді</string>
+    <string name="error_timeout_body">Байланыс баяу болуы мүмкін. Сәлден кейін қайталаңыз</string>
+    <string name="error_too_many_title">Сұраныстар тым көп</string>
+    <string name="error_too_many_body">iTunes шектеу қойды. Бір минуттан кейін қайталаңыз</string>
+    <string name="error_server_title">Сервер уақытша қолжетімсіз</string>
+    <string name="error_server_body">Сервер қатесі (код %1$d). Кейінірек қайталаңыз</string>
+    <string name="error_unknown_title">Деректерді оқу мүмкін болмады</string>
+    <string name="error_unknown_body">Қайталап көріңіз. Қате қайталанса, басқа сөзбен іздеңіз</string>
+
+    <!-- Уақытша экрандар (келесі қадамдарда толықтырылады) -->
+    <string name="playlists_empty_title">Плейлист әлі жоқ</string>
+    <string name="playlists_empty_body">Жаңа плейлист жасап, альбом бетінен тректер қосыңыз</string>
+    <string name="reviews_empty_title">Рецензия әлі жоқ</string>
+    <string name="reviews_empty_body">Альбомды ашып, жұлдызды басып баға беріңіз</string>
+    <string name="album_title">Альбом</string>
+
+    <!-- Альбом беті -->
+    <string name="album_play">Превьюді тыңдау</string>
+    <string name="album_pause">Кідірту</string>
+    <string name="album_not_found_title">Альбом табылмады</string>
+    <string name="album_not_found_body">Бұл альбом iTunes-те жоқ немесе жойылған. Іздеуге оралып, басқасын таңдаңыз</string>
+    <string name="album_tracks_offline">Тректер интернет қосылғанда жүктеледі</string>
+    <string name="track_now_playing">Превью ойнап тұр</string>
+    <string name="track_paused">Кідіртілді</string>
+    <string name="track_no_preview">Превью жоқ</string>
+    <string name="track_play_action">превьюді тыңдау</string>
+
+    <!-- Мини-плеер -->
+    <string name="player_play">Ойнату</string>
+    <string name="player_pause">Кідірту</string>
+    <string name="player_close">Плеерді жабу</string>
+    <string name="player_time">Превью, %1$s / %2$s</string>
+    <string name="player_loading">Превью жүктелуде</string>
+    <string name="player_error">Превью ашылмады, қайта басыңыз</string>
+
+    <!-- Плейлисттер -->
+    <string name="playlist_new">Жаңа плейлист</string>
+    <string name="playlist_create">Жасау</string>
+    <string name="cancel">Бас тарту</string>
+    <string name="delete">Өшіру</string>
+    <string name="playlist_name_label">Атауы</string>
+    <string name="playlist_name_empty">Атауын жазыңыз</string>
+    <string name="playlist_name_too_long">Ең көбі %1$d таңба</string>
+    <string name="playlist_name_counter">%1$d / %2$d</string>
+    <string name="playlist_actions">%1$s: әрекеттер</string>
+    <string name="playlist_delete">Плейлистті өшіру</string>
+    <string name="playlist_delete_title">«%1$s» өшірілсін бе?</string>
+    <string name="playlist_delete_body">Плейлист біржола өшіріледі. Ондағы тректер іздеуде қала береді</string>
+    <string name="playlist_empty_title">Плейлист бос</string>
+    <string name="playlist_empty_body">Альбомды ашып, трек жанындағы «Плейлистке қосу» батырмасын басыңыз</string>
+    <string name="playlist_not_found_title">Плейлист табылмады</string>
+    <string name="playlist_not_found_body">Ол өшірілген болуы мүмкін. Плейлисттер тізіміне оралыңыз</string>
+    <string name="go_to_search">Іздеуге өту</string>
+    <string name="playlist_remove_track">«%1$s» трегін плейлисттен алып тастау</string>
+    <string name="add_to_playlist">Плейлистке қосу</string>
+    <string name="add_to_playlist_track">«%1$s» трегін плейлистке қосу</string>
+    <string name="add_sheet_empty">Плейлист әлі жоқ. Жаңасын жасаңыз, трек соған бірден қосылады</string>
+    <string name="add_sheet_done">Дайын</string>
+
+    <!-- Рецензиялар -->
+    <string name="reviews_count">%1$d рецензия</string>
+    <string name="review_write">Рецензия жазу</string>
+    <string name="review_edit_title">Рецензияны өзгерту</string>
+    <string name="review_your_rating">Сіздің бағаңыз</string>
+    <string name="review_your_review">Сіздің рецензияңыз</string>
+    <string name="review_rate_hint">Алдымен жұлдызды басып, баға қойыңыз</string>
+    <string name="review_album_hint">Жұлдызды басып, рецензия жазыңыз</string>
+    <string name="review_edit">Өзгерту</string>
+    <string name="review_text_label">Пікіріңіз (міндетті емес)</string>
+    <string name="review_text_too_long">Ең көбі %1$d таңба</string>
+    <string name="review_counter">%1$d / %2$d</string>
+    <string name="review_save">Рецензияны сақтау</string>
+    <string name="review_save_changes">Өзгерістерді сақтау</string>
+    <string name="review_delete">Рецензияны өшіру</string>
+    <string name="review_delete_title">Рецензия өшірілсін бе?</string>
+    <string name="review_delete_body">Баға мен пікір біржола өшіріледі</string>
+    <string name="review_discard_title">Сақтамай шығасыз ба?</string>
+    <string name="review_discard_body">Енгізген өзгерістеріңіз сақталмайды</string>
+    <string name="review_discard_confirm">Сақтамай шығу</string>
+    <string name="review_discard_keep">Жазуды жалғастыру</string>
+    <string name="review_album_missing_body">Альбом деректері сақталмаған. Альбомды іздеу арқылы қайта ашыңыз</string>
+    <string name="rating_star">%1$d жұлдыз</string>
+    <string name="rating_of_five">Баға: 5-тен %1$d</string>
+    <string name="rating_1">Ұнамады</string>
+    <string name="rating_2">Онша ұнамады</string>
+    <string name="rating_3">Орташа</string>
+    <string name="rating_4">Жақсы</string>
+    <string name="rating_5">Керемет</string>
+</resources>

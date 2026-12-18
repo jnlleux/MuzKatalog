@@ -1,0 +1,133 @@
+package kz.student.muzkatalog.player
+
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kz.student.muzkatalog.domain.model.Track
+import java.io.IOException
+
+private const val TICK_MS = 200L
+
+/** Интернет жоқта MediaPlayer ұзақ үнсіз күтеді, сондықтан өз шегімізді қоямыз. */
+private const val PREPARE_TIMEOUT_MS = 10_000L
+
+/**
+ * Android MediaPlayer негізіндегі превью плеер.
+ * AppContainer-де бір рет жасалады, сондықтан экран ауысқанда музыка үзілмейді.
+ * scope – Dispatchers.Main: MediaPlayer-дің callback-тері де main ағынында келеді.
+ */
+class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
+
+    private val _state = MutableStateFlow(PlayerState())
+    override val state: StateFlow<PlayerState> = _state.asStateFlow()
+
+    private var mediaPlayer: MediaPlayer? = null
+    private var ticker: Job? = null
+    private var prepareTimeout: Job? = null
+
+    override fun play(track: Track) {
+        if (track.id == _state.value.track?.id && !_state.value.hasError) {
+            togglePause()
+            return
+        }
+        val url = track.previewUrl ?: return
+        release()
+        _state.value = PlayerState(track = track, isLoading = true)
+
+        val player = MediaPlayer()
+        mediaPlayer = player
+        player.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+        )
+        player.setOnPreparedListener {
+            prepareTimeout?.cancel()
+            it.start()
+            _state.update { s -> s.copy(isLoading = false, isPlaying = true, durationMs = it.duration.toLong()) }
+            startTicker()
+        }
+        player.setOnCompletionListener {
+            stopTicker()
+            _state.update { s -> s.copy(isPlaying = false, positionMs = s.durationMs) }
+        }
+        player.setOnErrorListener { _, _, _ ->
+            showError()
+            true // қатені өзіміз өңдедік
+        }
+        try {
+            player.setDataSource(url)
+            player.prepareAsync() // желіден жүктеу UI ағынын бөгемейді
+            prepareTimeout = scope.launch {
+                delay(PREPARE_TIMEOUT_MS)
+                if (_state.value.isLoading) showError()
+            }
+        } catch (e: IOException) {
+            showError()
+        } catch (e: IllegalStateException) {
+            showError()
+        }
+    }
+
+    override fun togglePause() {
+        val player = mediaPlayer ?: return
+        val current = _state.value
+        if (current.isLoading || current.hasError) return
+        if (current.isPlaying) {
+            player.pause()
+            stopTicker()
+            _state.update { it.copy(isPlaying = false) }
+        } else {
+            // Превью соңына жетсе, басынан бастаймыз
+            if (current.positionMs >= current.durationMs) player.seekTo(0)
+            player.start()
+            _state.update { it.copy(isPlaying = true) }
+            startTicker()
+        }
+    }
+
+    override fun stop() {
+        release()
+        _state.value = PlayerState()
+    }
+
+    private fun showError() {
+        release()
+        _state.update { it.copy(isLoading = false, isPlaying = false, hasError = true) }
+    }
+
+    /** Ойнап тұрғанда позицияны 200 мс сайын жаңартамыз (сақина мен сызық үшін). */
+    private fun startTicker() {
+        stopTicker()
+        ticker = scope.launch {
+            while (isActive) {
+                val position = mediaPlayer?.currentPosition?.toLong() ?: break
+                _state.update { it.copy(positionMs = position) }
+                delay(TICK_MS)
+            }
+        }
+    }
+
+    private fun stopTicker() {
+        ticker?.cancel()
+        ticker = null
+    }
+
+    /** MediaPlayer жадты және аудио ресурсты ұстайды, сондықтан міндетті түрде босатамыз. */
+    private fun release() {
+        stopTicker()
+        prepareTimeout?.cancel()
+        prepareTimeout = null
+        mediaPlayer?.release()
+        mediaPlayer = null
+    }
+}
