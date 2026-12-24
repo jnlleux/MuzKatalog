@@ -5,6 +5,36 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PreviewQueueTest {
+    @Test fun shuffleKeepsCurrentAndVisitsEveryPlayableTrackOnce() {
+        val middle = first.copy(id = 4L)
+        val tracks = listOf(first, missing, middle, last, last)
+        val queue = requireNotNull(PreviewQueue.select(middle, tracks))
+            .toggleShuffle(kotlin.random.Random(42))
+        assertTrue(queue.shuffled)
+        assertFalse(queue.hasPrevious)
+        assertEquals(middle, queue.current)
+        val order = generateSequence(queue) { it.next() }.map { it.current }.toList()
+        assertEquals(3, order.size)
+        assertEquals(setOf(first, middle, last), order.toSet())
+        assertEquals(middle, queue.next()?.previous()?.current)
+    }
+
+    @Test fun disablingShuffleRestoresOriginalPositionAfterMoving() {
+        val queue = requireNotNull(PreviewQueue.select(last, listOf(first, last)))
+        val moved = requireNotNull(queue.toggleShuffle().next())
+        assertTrue(moved.shuffled)
+        val restored = moved.toggleShuffle()
+        assertFalse(restored.shuffled)
+        assertEquals(first, restored.current)
+        assertFalse(restored.hasPrevious)
+        assertEquals(last, restored.next()?.current)
+    }
+
+    @Test fun singleTrackCannotBeShuffled() {
+        val queue = requireNotNull(PreviewQueue.select(first, listOf(first, missing)))
+        assertFalse(queue.toggleShuffle().shuffled)
+    }
+
     private val first = Track(1L, "A", "Artist", null, null, null, "a", "")
     private val last = first.copy(id = 3L, previewUrl = "b")
     private val missing = first.copy(id = 2L, previewUrl = null)

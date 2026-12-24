@@ -36,14 +36,27 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
     private var queue: PreviewQueue? = null
 
     override fun play(track: Track, source: List<Track>) {
-        val selected = PreviewQueue.select(track, source) ?: return
+        val ordered = PreviewQueue.select(track, source) ?: return
+        val selected = if (queue?.shuffled == true) ordered.toggleShuffle() else ordered
         queue = selected
         if (track.id == _state.value.track?.id && !_state.value.hasError) {
-            _state.update { it.copy(hasPrevious = selected.hasPrevious, hasNext = selected.hasNext) }
+            _state.update { it.copy(hasPrevious = selected.hasPrevious, hasNext = selected.hasNext, shuffled = selected.shuffled) }
             togglePause()
             return
         }
         start(selected)
+    }
+
+    override fun toggleShuffle() {
+        val updated = queue?.toggleShuffle() ?: return
+        queue = updated
+        _state.update {
+            it.copy(
+                hasPrevious = updated.hasPrevious,
+                hasNext = updated.hasNext,
+                shuffled = updated.shuffled
+            )
+        }
     }
 
     override fun previous() { queue?.previous()?.let(::start) }
@@ -56,7 +69,7 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
         release()
         _state.value = PlayerState(
             track = track, isLoading = true,
-            hasPrevious = selected.hasPrevious, hasNext = selected.hasNext
+            hasPrevious = selected.hasPrevious, hasNext = selected.hasNext, shuffled = selected.shuffled
         )
 
         val player = MediaPlayer()
