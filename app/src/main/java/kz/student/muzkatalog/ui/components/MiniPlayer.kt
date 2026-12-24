@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.PlayArrow
@@ -17,6 +18,8 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +45,7 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 fun MiniPlayer(
     state: PlayerState,
     onTogglePause: () -> Unit,
+    onShuffle: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onClose: () -> Unit,
@@ -68,7 +72,21 @@ fun MiniPlayer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start
             ) {
-                Artwork(url = track.artworkUrl, modifier = Modifier.size(Spacing.artworkMini))
+                if (state.hasPrevious || state.hasNext) {
+                    IconToggleButton(
+                        checked = state.shuffled,
+                        onCheckedChange = { onShuffle() },
+                        colors = IconButtonDefaults.iconToggleButtonColors(
+                            contentColor = colors.onContainer,
+                            checkedContainerColor = colors.onContainer,
+                            checkedContentColor = colors.container
+                        )
+                    ) {
+                        Icon(Icons.Filled.Shuffle, stringResource(R.string.player_shuffle))
+                    }
+                } else {
+                    Artwork(url = track.artworkUrl, modifier = Modifier.size(Spacing.artworkMini))
+                }
                 Column(Modifier.weight(1f).padding(start = Spacing.s)) {
                     Text(
                         text = track.name,
