@@ -119,4 +119,6 @@
     <string name="rating_3">Орташа</string>
     <string name="rating_4">Жақсы</string>
     <string name="rating_5">Керемет</string>
+    <string name="player_previous">Алдыңғы трек</string>
+    <string name="player_next">Келесі трек</string>
 </resources>

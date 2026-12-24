@@ -56,7 +56,7 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 @Composable
 fun PlaylistDetailRoute(
     playerState: PlayerState,
-    onPlayTrack: (Track) -> Unit,
+    onPlayTrack: (Track, List<Track>) -> Unit,
     onTogglePause: () -> Unit,
     onGoToSearch: () -> Unit,
     onBack: () -> Unit,
@@ -121,7 +121,7 @@ fun PlaylistDetailRoute(
 private fun PlaylistContent(
     state: PlaylistDetailUiState.Content,
     playerState: PlayerState,
-    onPlayTrack: (Track) -> Unit,
+    onPlayTrack: (Track, List<Track>) -> Unit,
     onTogglePause: () -> Unit,
     onRemove: (Long) -> Unit,
     onGoToSearch: () -> Unit
@@ -156,7 +156,7 @@ private fun PlaylistContent(
                         Button(
                             onClick = {
                                 if (playlistIsCurrent && !playerState.hasError) onTogglePause()
-                                else state.tracks.firstOrNull { it.previewUrl != null }?.let(onPlayTrack)
+                                else state.tracks.firstOrNull { it.previewUrl != null }?.let { onPlayTrack(it, state.tracks) }
                             },
                             enabled = state.tracks.any { it.previewUrl != null },
                             modifier = Modifier.heightIn(min = Spacing.iconLarge)
@@ -184,7 +184,7 @@ private fun PlaylistContent(
                 PlaylistTrackRow(
                     track = track,
                     playerState = playerState.takeIf { track.id == currentId },
-                    onClick = { onPlayTrack(track) },
+                    onClick = { onPlayTrack(track, state.tracks) },
                     onRemove = { onRemove(track.id) }
                 )
             }

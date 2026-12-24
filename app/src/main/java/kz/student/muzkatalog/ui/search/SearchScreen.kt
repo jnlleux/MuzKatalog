@@ -77,7 +77,7 @@ private const val PREVIEW_TRACKS = 5
 @Composable
 fun SearchRoute(
     onAlbumClick: (Long) -> Unit,
-    onPlayTrack: (Track) -> Unit,
+    onPlayTrack: (Track, List<Track>) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
 ) {
@@ -105,12 +105,12 @@ fun SearchScreen(
     onFilterChange: (SearchFilter) -> Unit,
     onRetry: () -> Unit,
     onAlbumClick: (Long) -> Unit,
-    onPlayTrack: (Track) -> Unit,
+    onPlayTrack: (Track, List<Track>) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Тректі басқанда: превью болса – тыңдаймыз, болмаса – альбомын ашамыз
     val onTrackClick: (Track) -> Unit = { track ->
-        if (track.previewUrl != null) onPlayTrack(track) else track.albumId?.let(onAlbumClick)
+        if (track.previewUrl != null) onPlayTrack(track, (state.result as? SearchResultState.Results)?.tracks.orEmpty()) else track.albumId?.let(onAlbumClick)
     }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // Реті маңызды: алдымен енді шектейміз, содан кейін қалған орынды толтырамыз
@@ -538,7 +538,7 @@ private fun SearchAllPreview() {
             state = SearchUiState(
                 result = SearchResultState.Results(previewTracks, previewAlbums, false, AppError.NoInternet)
             ),
-            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = {}
+            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = { _, _ -> }
         )
     }
 }
@@ -550,7 +550,7 @@ private fun SearchErrorPreview() {
         SearchScreen(
             query = "dimash",
             state = SearchUiState(result = SearchResultState.Error(AppError.NoInternet)),
-            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = {}
+            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = { _, _ -> }
         )
     }
 }

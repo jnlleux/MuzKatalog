@@ -103,6 +103,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     MiniPlayer(
                         state = playerState,
                         onTogglePause = playerViewModel::togglePause,
+                        onPrevious = playerViewModel::previous,
+                        onNext = playerViewModel::next,
                         onClose = playerViewModel::stop,
                         onOpen = {
                             playerState.track?.albumId?.let { navController.navigate(Routes.album(it)) }

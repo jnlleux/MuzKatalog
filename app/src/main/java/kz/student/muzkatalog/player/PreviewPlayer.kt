@@ -10,7 +10,9 @@ data class PlayerState(
     val isLoading: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
-    val hasError: Boolean = false
+    val hasError: Boolean = false,
+    val hasPrevious: Boolean = false,
+    val hasNext: Boolean = false
 ) {
     /** 0f..1f: превью сақинасы мен прогресс сызығы үшін. */
     val progress: Float
@@ -25,7 +27,9 @@ interface PreviewPlayer {
     val state: StateFlow<PlayerState>
 
     /** Басқа трек болса – соны бастайды, сол трек болса – кідіртеді/жалғастырады. */
-    fun play(track: Track)
+    fun play(track: Track, source: List<Track> = listOf(track))
+    fun previous()
+    fun next()
     fun togglePause()
     fun stop()
 }
