@@ -33,14 +33,31 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
     private var ticker: Job? = null
     private var prepareTimeout: Job? = null
 
-    override fun play(track: Track) {
+    private var queue: PreviewQueue? = null
+
+    override fun play(track: Track, source: List<Track>) {
+        val selected = PreviewQueue.select(track, source) ?: return
+        queue = selected
         if (track.id == _state.value.track?.id && !_state.value.hasError) {
+            _state.update { it.copy(hasPrevious = selected.hasPrevious, hasNext = selected.hasNext) }
             togglePause()
             return
         }
+        start(selected)
+    }
+
+    override fun previous() { queue?.previous()?.let(::start) }
+    override fun next() { queue?.next()?.let(::start) }
+
+    private fun start(selected: PreviewQueue) {
+        val track = selected.current
         val url = track.previewUrl ?: return
+        queue = selected
         release()
-        _state.value = PlayerState(track = track, isLoading = true)
+        _state.value = PlayerState(
+            track = track, isLoading = true,
+            hasPrevious = selected.hasPrevious, hasNext = selected.hasNext
+        )
 
         val player = MediaPlayer()
         mediaPlayer = player
@@ -51,16 +68,19 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
                 .build()
         )
         player.setOnPreparedListener {
+            if (it !== mediaPlayer) return@setOnPreparedListener
             prepareTimeout?.cancel()
             it.start()
             _state.update { s -> s.copy(isLoading = false, isPlaying = true, durationMs = it.duration.toLong()) }
             startTicker()
         }
         player.setOnCompletionListener {
+            if (it !== mediaPlayer) return@setOnCompletionListener
             stopTicker()
             _state.update { s -> s.copy(isPlaying = false, positionMs = s.durationMs) }
         }
-        player.setOnErrorListener { _, _, _ ->
+        player.setOnErrorListener { failed, _, _ ->
+            if (failed !== mediaPlayer) return@setOnErrorListener true
             showError()
             true // қатені өзіміз өңдедік
         }
@@ -96,6 +116,7 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
     }
 
     override fun stop() {
+        queue = null
         release()
         _state.value = PlayerState()
     }

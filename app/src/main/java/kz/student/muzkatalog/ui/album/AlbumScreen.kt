@@ -76,7 +76,7 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 @Composable
 fun AlbumRoute(
     playerState: PlayerState,
-    onPlayTrack: (Track) -> Unit,
+    onPlayTrack: (Track, List<Track>) -> Unit,
     onTogglePause: () -> Unit,
     onBack: () -> Unit,
     /** Рецензия бетін ашу: (альбом id, альдын ала таңдалған баға, 0 – таңдалмаған). */
@@ -108,7 +108,7 @@ fun AlbumRoute(
 fun AlbumScreen(
     state: AlbumUiState,
     playerState: PlayerState,
-    onPlayTrack: (Track) -> Unit,
+    onPlayTrack: (Track, List<Track>) -> Unit,
     onTogglePause: () -> Unit,
     onAddToPlaylist: (Track) -> Unit,
     onWriteReview: (Int) -> Unit,
@@ -166,7 +166,7 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
 private fun AlbumContent(
     state: AlbumUiState.Content,
     playerState: PlayerState,
-    onPlayTrack: (Track) -> Unit,
+    onPlayTrack: (Track, List<Track>) -> Unit,
     onTogglePause: () -> Unit,
     onAddToPlaylist: (Track) -> Unit,
     onWriteReview: (Int) -> Unit,
@@ -193,7 +193,7 @@ private fun AlbumContent(
                     if (albumIsCurrent && !playerState.hasError) {
                         onTogglePause()
                     } else {
-                        state.tracks.firstOrNull { it.previewUrl != null }?.let(onPlayTrack)
+                        state.tracks.firstOrNull { it.previewUrl != null }?.let { onPlayTrack(it, state.tracks) }
                     }
                 },
                 onBack = onBack
@@ -236,7 +236,7 @@ private fun AlbumContent(
                 albumArtist = state.album.artistName,
                 playerState = playerState.takeIf { track.id == currentId },
                 accent = colors.accentText,
-                onClick = { onPlayTrack(track) },
+                onClick = { onPlayTrack(track, state.tracks) },
                 onAddToPlaylist = { onAddToPlaylist(track) },
                 modifier = Modifier.widthIn(max = Spacing.contentMaxWidth)
             )
@@ -536,7 +536,7 @@ private fun AlbumPreview() {
         AlbumScreen(
             state = AlbumUiState.Content(previewAlbum, previewTracks, false, null),
             playerState = PlayerState(previewTracks[0], isPlaying = true, positionMs = 18_000, durationMs = 30_000),
-            onPlayTrack = {}, onTogglePause = {}, onAddToPlaylist = {}, onWriteReview = {}, onRetry = {}, onBack = {}
+            onPlayTrack = { _, _ -> }, onTogglePause = {}, onAddToPlaylist = {}, onWriteReview = {}, onRetry = {}, onBack = {}
         )
     }
 }

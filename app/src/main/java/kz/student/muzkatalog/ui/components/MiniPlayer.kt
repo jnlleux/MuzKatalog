@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.CircularProgressIndicator
@@ -22,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import kz.student.muzkatalog.R
@@ -39,6 +42,8 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 fun MiniPlayer(
     state: PlayerState,
     onTogglePause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     onClose: () -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
@@ -61,10 +66,10 @@ fun MiniPlayer(
                     .heightIn(min = Spacing.miniPlayerHeight)
                     .padding(start = Spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.m)
+                horizontalArrangement = Arrangement.Start
             ) {
                 Artwork(url = track.artworkUrl, modifier = Modifier.size(Spacing.artworkMini))
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(start = Spacing.s)) {
                     Text(
                         text = track.name,
                         style = MaterialTheme.typography.titleSmall,
@@ -79,7 +84,12 @@ fun MiniPlayer(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Box(contentAlignment = Alignment.Center) {
+                if (state.hasPrevious || state.hasNext) {
+                    IconButton(onClick = onPrevious, enabled = state.hasPrevious) {
+                        Icon(Icons.Filled.SkipPrevious, stringResource(R.string.player_previous))
+                    }
+                }
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     if (state.isLoading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(Spacing.previewRing),
@@ -95,6 +105,11 @@ fun MiniPlayer(
                                 )
                             )
                         }
+                    }
+                }
+                if (state.hasPrevious || state.hasNext) {
+                    IconButton(onClick = onNext, enabled = state.hasNext) {
+                        Icon(Icons.Filled.SkipNext, stringResource(R.string.player_next))
                     }
                 }
                 IconButton(onClick = onClose) {
