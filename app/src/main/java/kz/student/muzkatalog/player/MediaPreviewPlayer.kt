@@ -47,6 +47,10 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
         start(selected)
     }
 
+    override fun toggleRepeat() {
+        _state.update { if (it.track == null) it else it.copy(repeatOne = !it.repeatOne) }
+    }
+
     override fun toggleShuffle() {
         val updated = queue?.toggleShuffle() ?: return
         queue = updated
@@ -69,6 +73,7 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
         release()
         _state.value = PlayerState(
             track = track, isLoading = true,
+            repeatOne = _state.value.repeatOne,
             hasPrevious = selected.hasPrevious, hasNext = selected.hasNext, shuffled = selected.shuffled
         )
 
@@ -90,7 +95,21 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
         player.setOnCompletionListener {
             if (it !== mediaPlayer) return@setOnCompletionListener
             stopTicker()
-            _state.update { s -> s.copy(isPlaying = false, positionMs = s.durationMs) }
+            val state = _state.value
+            if (!state.isPlaying) return@setOnCompletionListener
+            val target = queue?.afterCompletion(state.repeatOne)
+            when {
+                target == null -> _state.update { s ->
+                    s.copy(isPlaying = false, positionMs = s.durationMs)
+                }
+                target.current.id == state.track?.id -> {
+                    // PlaybackCompleted күйінде start() сол превьюді басынан ойнатады.
+                    it.start()
+                    _state.update { s -> s.copy(positionMs = 0L) }
+                    startTicker()
+                }
+                else -> start(target)
+            }
         }
         player.setOnErrorListener { failed, _, _ ->
             if (failed !== mediaPlayer) return@setOnErrorListener true

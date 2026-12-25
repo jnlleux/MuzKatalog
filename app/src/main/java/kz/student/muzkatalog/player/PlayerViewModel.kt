@@ -17,6 +17,7 @@ class PlayerViewModel(private val player: PreviewPlayer) : ViewModel() {
     val state: StateFlow<PlayerState> = player.state
 
     fun play(track: Track, source: List<Track>) = player.play(track, source)
+    fun toggleRepeat() = player.toggleRepeat()
     fun toggleShuffle() = player.toggleShuffle()
     fun previous() = player.previous()
     fun next() = player.next()

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -45,6 +46,7 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 fun MiniPlayer(
     state: PlayerState,
     onTogglePause: () -> Unit,
+    onRepeat: () -> Unit,
     onShuffle: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -72,21 +74,7 @@ fun MiniPlayer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start
             ) {
-                if (state.hasPrevious || state.hasNext) {
-                    IconToggleButton(
-                        checked = state.shuffled,
-                        onCheckedChange = { onShuffle() },
-                        colors = IconButtonDefaults.iconToggleButtonColors(
-                            contentColor = colors.onContainer,
-                            checkedContainerColor = colors.onContainer,
-                            checkedContentColor = colors.container
-                        )
-                    ) {
-                        Icon(Icons.Filled.Shuffle, stringResource(R.string.player_shuffle))
-                    }
-                } else {
-                    Artwork(url = track.artworkUrl, modifier = Modifier.size(Spacing.artworkMini))
-                }
+                Artwork(url = track.artworkUrl, modifier = Modifier.size(Spacing.artworkMini))
                 Column(Modifier.weight(1f).padding(start = Spacing.s)) {
                     Text(
                         text = track.name,
@@ -101,6 +89,29 @@ fun MiniPlayer(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                }
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.player_close))
+                }
+            }
+            val toggleColors = IconButtonDefaults.iconToggleButtonColors(
+                contentColor = colors.onContainer,
+                checkedContainerColor = colors.onContainer,
+                checkedContentColor = colors.container
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                if (state.hasPrevious || state.hasNext) {
+                    IconToggleButton(
+                        checked = state.shuffled,
+                        onCheckedChange = { onShuffle() },
+                        colors = toggleColors
+                    ) {
+                        Icon(Icons.Filled.Shuffle, stringResource(R.string.player_shuffle))
+                    }
                 }
                 if (state.hasPrevious || state.hasNext) {
                     IconButton(onClick = onPrevious, enabled = state.hasPrevious) {
@@ -130,8 +141,12 @@ fun MiniPlayer(
                         Icon(Icons.Filled.SkipNext, stringResource(R.string.player_next))
                     }
                 }
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.player_close))
+                IconToggleButton(
+                    checked = state.repeatOne,
+                    onCheckedChange = { onRepeat() },
+                    colors = toggleColors
+                ) {
+                    Icon(Icons.Filled.RepeatOne, stringResource(R.string.player_repeat_one))
                 }
             }
             LinearProgressIndicator(

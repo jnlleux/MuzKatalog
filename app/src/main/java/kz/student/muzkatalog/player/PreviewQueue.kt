@@ -14,6 +14,9 @@ internal class PreviewQueue private constructor(
     fun previous() = if (hasPrevious) PreviewQueue(tracks, index - 1, original) else null
     fun next() = if (hasNext) PreviewQueue(tracks, index + 1, original) else null
 
+    /** Қолмен ауыстыруға қайталау режимі әсер етпейді. */
+    fun afterCompletion(repeatOne: Boolean): PreviewQueue? = if (repeatOne) this else next()
+
     val shuffled get() = original != null
 
     fun toggleShuffle(random: kotlin.random.Random = kotlin.random.Random.Default): PreviewQueue {

@@ -103,6 +103,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     MiniPlayer(
                         state = playerState,
                         onTogglePause = playerViewModel::togglePause,
+                        onRepeat = playerViewModel::toggleRepeat,
                         onShuffle = playerViewModel::toggleShuffle,
                         onPrevious = playerViewModel::previous,
                         onNext = playerViewModel::next,
