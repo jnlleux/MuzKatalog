@@ -13,7 +13,8 @@ data class PlayerState(
     val hasError: Boolean = false,
     val hasPrevious: Boolean = false,
     val hasNext: Boolean = false,
-    val shuffled: Boolean = false
+    val shuffled: Boolean = false,
+    val repeatOne: Boolean = false
 ) {
     /** 0f..1f: превью сақинасы мен прогресс сызығы үшін. */
     val progress: Float
@@ -29,6 +30,7 @@ interface PreviewPlayer {
 
     /** Басқа трек болса – соны бастайды, сол трек болса – кідіртеді/жалғастырады. */
     fun play(track: Track, source: List<Track> = listOf(track))
+    fun toggleRepeat()
     fun toggleShuffle()
     fun previous()
     fun next()

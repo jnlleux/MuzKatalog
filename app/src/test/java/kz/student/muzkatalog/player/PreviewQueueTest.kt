@@ -5,6 +5,39 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PreviewQueueTest {
+    @Test fun completionAdvancesPastUnavailableTracks() {
+        val queue = requireNotNull(PreviewQueue.select(first, listOf(first, missing, last)))
+        assertEquals(last, queue.afterCompletion(false)?.current)
+    }
+
+    @Test fun completionStopsAtEndWithoutWrapping() {
+        val queue = requireNotNull(PreviewQueue.select(last, listOf(first, last)))
+        assertNull(queue.afterCompletion(false))
+    }
+
+    @Test fun repeatWorksForSinglePreviewAndCanBeDisabled() {
+        val queue = requireNotNull(PreviewQueue.select(first, listOf(first)))
+        assertSame(queue, queue.afterCompletion(true))
+        assertNull(queue.afterCompletion(false))
+    }
+
+    @Test fun manualNextStillWorksWhenRepeating() {
+        val queue = requireNotNull(PreviewQueue.select(first, listOf(first, last)))
+        val repeated = requireNotNull(queue.afterCompletion(true))
+        assertEquals(first, repeated.current)
+        assertEquals(last, repeated.next()?.current)
+    }
+
+    @Test fun completionFollowsExistingShuffleOrder() {
+        val queue = requireNotNull(PreviewQueue.select(last, listOf(first, last)))
+            .toggleShuffle(kotlin.random.Random(1))
+        assertSame(queue, queue.afterCompletion(true))
+        val advanced = requireNotNull(queue.afterCompletion(false))
+        assertTrue(advanced.shuffled)
+        assertEquals(first, advanced.current)
+        assertNull(advanced.afterCompletion(false))
+    }
+
     @Test fun shuffleKeepsCurrentAndVisitsEveryPlayableTrackOnce() {
         val middle = first.copy(id = 4L)
         val tracks = listOf(first, missing, middle, last, last)
