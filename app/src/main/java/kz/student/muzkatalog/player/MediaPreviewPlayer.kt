@@ -92,6 +92,10 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
             _state.update { s -> s.copy(isLoading = false, isPlaying = true, durationMs = it.duration.toLong()) }
             startTicker()
         }
+        player.setOnSeekCompleteListener {
+            if (it !== mediaPlayer) return@setOnSeekCompleteListener
+            if (_state.value.isPlaying) startTicker()
+        }
         player.setOnCompletionListener {
             if (it !== mediaPlayer) return@setOnCompletionListener
             stopTicker()
@@ -127,6 +131,18 @@ class MediaPreviewPlayer(private val scope: CoroutineScope) : PreviewPlayer {
             showError()
         } catch (e: IllegalStateException) {
             showError()
+        }
+    }
+
+    override fun seekTo(positionMs: Long) {
+        val target = _state.value.seekTarget(positionMs) ?: return
+        val player = mediaPlayer ?: return
+        stopTicker()
+        _state.update { it.copy(positionMs = target) }
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            player.seekTo(target, MediaPlayer.SEEK_CLOSEST)
+        } else {
+            player.seekTo(target.toInt())
         }
     }
 

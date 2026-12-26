@@ -21,6 +21,7 @@ class PlayerViewModel(private val player: PreviewPlayer) : ViewModel() {
     fun toggleShuffle() = player.toggleShuffle()
     fun previous() = player.previous()
     fun next() = player.next()
+    fun seekTo(positionMs: Long) = player.seekTo(positionMs)
     fun togglePause() = player.togglePause()
     fun stop() = player.stop()
 
