@@ -16,6 +16,12 @@ data class PlayerState(
     val shuffled: Boolean = false,
     val repeatOne: Boolean = false
 ) {
+    val canSeek: Boolean
+        get() = track != null && durationMs > 0 && !isLoading && !hasError
+
+    fun seekTarget(requestedMs: Long): Long? =
+        if (canSeek) requestedMs.coerceIn(0L, durationMs) else null
+
     /** 0f..1f: превью сақинасы мен прогресс сызығы үшін. */
     val progress: Float
         get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
@@ -34,6 +40,7 @@ interface PreviewPlayer {
     fun toggleShuffle()
     fun previous()
     fun next()
+    fun seekTo(positionMs: Long)
     fun togglePause()
     fun stop()
 }

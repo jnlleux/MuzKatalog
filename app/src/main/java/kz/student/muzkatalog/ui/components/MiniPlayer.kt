@@ -40,7 +40,7 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 
 /**
  * Экранның төменгі жағындағы мини-плеер. Мұқаба түсіне боялады (фирмалық ход).
- * Басса – тректің альбомы ашылады.
+ * Басса – толық плеер ашылады.
  */
 @Composable
 fun MiniPlayer(
@@ -94,61 +94,7 @@ fun MiniPlayer(
                     Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.player_close))
                 }
             }
-            val toggleColors = IconButtonDefaults.iconToggleButtonColors(
-                contentColor = colors.onContainer,
-                checkedContainerColor = colors.onContainer,
-                checkedContentColor = colors.container
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                if (state.hasPrevious || state.hasNext) {
-                    IconToggleButton(
-                        checked = state.shuffled,
-                        onCheckedChange = { onShuffle() },
-                        colors = toggleColors
-                    ) {
-                        Icon(Icons.Filled.Shuffle, stringResource(R.string.player_shuffle))
-                    }
-                }
-                if (state.hasPrevious || state.hasNext) {
-                    IconButton(onClick = onPrevious, enabled = state.hasPrevious) {
-                        Icon(Icons.Filled.SkipPrevious, stringResource(R.string.player_previous))
-                    }
-                }
-                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    if (state.isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(Spacing.previewRing),
-                            color = colors.onContainer,
-                            strokeWidth = Spacing.ringStroke
-                        )
-                    } else {
-                        IconButton(onClick = onTogglePause, enabled = !state.hasError) {
-                            Icon(
-                                imageVector = if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                contentDescription = stringResource(
-                                    if (state.isPlaying) R.string.player_pause else R.string.player_play
-                                )
-                            )
-                        }
-                    }
-                }
-                if (state.hasPrevious || state.hasNext) {
-                    IconButton(onClick = onNext, enabled = state.hasNext) {
-                        Icon(Icons.Filled.SkipNext, stringResource(R.string.player_next))
-                    }
-                }
-                IconToggleButton(
-                    checked = state.repeatOne,
-                    onCheckedChange = { onRepeat() },
-                    colors = toggleColors
-                ) {
-                    Icon(Icons.Filled.RepeatOne, stringResource(R.string.player_repeat_one))
-                }
-            }
+            PlaybackControls(state, colors, onTogglePause, onRepeat, onShuffle, onPrevious, onNext)
             LinearProgressIndicator(
                 progress = { state.progress },
                 modifier = Modifier.fillMaxWidth(),
@@ -165,4 +111,71 @@ private fun PlayerState.statusText(): String = when {
     hasError -> stringResource(R.string.player_error)
     isLoading -> stringResource(R.string.player_loading)
     else -> stringResource(R.string.player_time, positionMs.toClockText(), durationMs.toClockText())
+}
+
+@Composable
+internal fun PlaybackControls(
+    state: PlayerState,
+    colors: kz.student.muzkatalog.ui.theme.CoverColors,
+    onTogglePause: () -> Unit,
+    onRepeat: () -> Unit,
+    onShuffle: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit
+) {
+    val toggleColors = IconButtonDefaults.iconToggleButtonColors(
+        contentColor = colors.onContainer,
+        checkedContainerColor = colors.onContainer,
+        checkedContentColor = colors.container
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        if (state.hasPrevious || state.hasNext) {
+            IconToggleButton(
+                checked = state.shuffled,
+                onCheckedChange = { onShuffle() },
+                colors = toggleColors
+            ) {
+                Icon(Icons.Filled.Shuffle, stringResource(R.string.player_shuffle))
+            }
+        }
+        if (state.hasPrevious || state.hasNext) {
+            IconButton(onClick = onPrevious, enabled = state.hasPrevious) {
+                Icon(Icons.Filled.SkipPrevious, stringResource(R.string.player_previous))
+            }
+        }
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            if (state.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(Spacing.previewRing),
+                    color = colors.onContainer,
+                    strokeWidth = Spacing.ringStroke
+                )
+            } else {
+                IconButton(onClick = onTogglePause, enabled = !state.hasError) {
+                    Icon(
+                        imageVector = if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        contentDescription = stringResource(
+                            if (state.isPlaying) R.string.player_pause else R.string.player_play
+                        )
+                    )
+                }
+            }
+        }
+        if (state.hasPrevious || state.hasNext) {
+            IconButton(onClick = onNext, enabled = state.hasNext) {
+                Icon(Icons.Filled.SkipNext, stringResource(R.string.player_next))
+            }
+        }
+        IconToggleButton(
+            checked = state.repeatOne,
+            onCheckedChange = { onRepeat() },
+            colors = toggleColors
+        ) {
+            Icon(Icons.Filled.RepeatOne, stringResource(R.string.player_repeat_one))
+        }
+    }
 }

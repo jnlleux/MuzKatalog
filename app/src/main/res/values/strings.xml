@@ -123,4 +123,10 @@
     <string name="player_next">Келесі трек</string>
     <string name="player_shuffle">Тректерді араластыру</string>
     <string name="player_repeat_one">Бір тректі қайталау</string>
+    <string name="player_full">Қазір ойнатылуда</string>
+    <string name="player_collapse">Плеерді кішірейту</string>
+    <string name="player_album">Альбомды ашу</string>
+    <string name="player_seek">Ойнату орны</string>
+    <string name="player_rewind">5 секунд артқа</string>
+    <string name="player_forward">5 секунд алға</string>
 </resources>

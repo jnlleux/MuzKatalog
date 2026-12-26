@@ -25,6 +25,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kz.student.muzkatalog.ui.components.FullPlayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -89,6 +93,23 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     val playerViewModel: PlayerViewModel = viewModel(factory = PlayerViewModel.Factory)
     val playerState by playerViewModel.state.collectAsStateWithLifecycle()
     val hasMiniPlayer = playerState.track != null
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    if (expanded && hasMiniPlayer) {
+        FullPlayer(
+            state = playerState,
+            onDismiss = { expanded = false },
+            onAlbum = {
+                expanded = false
+                playerState.track?.albumId?.let { navController.navigate(Routes.album(it)) }
+            },
+            onSeek = playerViewModel::seekTo,
+            onTogglePause = playerViewModel::togglePause,
+            onRepeat = playerViewModel::toggleRepeat,
+            onShuffle = playerViewModel::toggleShuffle,
+            onPrevious = playerViewModel::previous,
+            onNext = playerViewModel::next
+        )
+    }
 
     Scaffold(
         // Жоғарғы жақты әр экран өзі шешеді: альбом түсі статус-бардың астына дейін жетеді
@@ -108,9 +129,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                         onPrevious = playerViewModel::previous,
                         onNext = playerViewModel::next,
                         onClose = playerViewModel::stop,
-                        onOpen = {
-                            playerState.track?.albumId?.let { navController.navigate(Routes.album(it)) }
-                        },
+                        onOpen = { expanded = true },
                         // Панель жоқ болса, мини-плеер жүйелік жолақтың үстінде тұруы керек
                         modifier = if (showBottomBar) Modifier else Modifier.navigationBarsPadding()
                     )
