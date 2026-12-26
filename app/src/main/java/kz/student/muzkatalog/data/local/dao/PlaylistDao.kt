@@ -19,11 +19,12 @@ interface PlaylistDao {
         SELECT p.id, p.name, p.createdAt, COUNT(pt.trackId) AS trackCount
         FROM playlists p
         LEFT JOIN playlist_tracks pt ON pt.playlistId = p.id
+        WHERE p.userId = :userId
         GROUP BY p.id
         ORDER BY p.createdAt DESC
         """
     )
-    fun observePlaylists(): Flow<List<PlaylistWithCount>>
+    fun observePlaylists(userId: Long): Flow<List<PlaylistWithCount>>
 
     /** Барлық плейлисттің трек мұқабалары, қосылу ретімен (2×2 мозаика үшін). */
     @Query(
@@ -31,14 +32,22 @@ interface PlaylistDao {
         SELECT pt.playlistId AS playlistId, t.artworkUrl AS artworkUrl
         FROM playlist_tracks pt
         INNER JOIN tracks t ON t.trackId = pt.trackId
+        INNER JOIN playlists p ON p.id = pt.playlistId
+        WHERE p.userId = :userId
         ORDER BY pt.addedAt
         """
     )
-    fun observePlaylistCovers(): Flow<List<PlaylistCover>>
+    fun observePlaylistCovers(userId: Long): Flow<List<PlaylistCover>>
 
     /** Трек қай плейлисттерде бар: «Плейлистке қосу» терезесіндегі белгі үшін. */
-    @Query("SELECT playlistId FROM playlist_tracks WHERE trackId = :trackId")
-    fun observePlaylistIdsWithTrack(trackId: Long): Flow<List<Long>>
+    @Query(
+        """
+        SELECT pt.playlistId FROM playlist_tracks pt
+        INNER JOIN playlists p ON p.id = pt.playlistId
+        WHERE p.userId = :userId AND pt.trackId = :trackId
+        """
+    )
+    fun observePlaylistIdsWithTrack(userId: Long, trackId: Long): Flow<List<Long>>
 
     @Query("SELECT * FROM playlists WHERE id = :playlistId")
     fun observePlaylist(playlistId: Long): Flow<PlaylistEntity?>

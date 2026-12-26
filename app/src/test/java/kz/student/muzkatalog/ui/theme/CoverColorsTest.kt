@@ -2,13 +2,14 @@ package kz.student.muzkatalog.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** Мұқаба қандай түсті болса да, мәтін оқылуы керек (контраст ≥ 4.5:1). */
 class CoverColorsTest {
 
-    private val lightBg = Color(0xFFF4F4F1)
-    private val darkBg = Color(0xFF121212)
+    private val lightBg = Color(0xFFF7F5EF)
+    private val darkBg = Color(0xFF0C1B26)
 
     private val covers = listOf(
         Color(0xFF5A3B2E), // қоңыр
@@ -46,5 +47,23 @@ class CoverColorsTest {
     fun `контраст формуласы ақ пен қараға 21 береді`() {
         val value = contrast(Color.White, Color.Black)
         assertTrue(value > 20.9 && value < 21.1)
+    }
+
+    @Test
+    fun `мұқабасыз тректің фоны ақ белгішемен анық көрінеді`() {
+        PlaceholderColors.forEach { assertTrue(contrast(Color.White, it) >= 4.5) }
+        assertEquals(placeholderColor("SOS"), placeholderColor("SOS"))
+    }
+
+    @Test
+    fun `екі темада да мәтін мен батырма оқылады`() {
+        listOf(LightColors, DarkColors).forEach { scheme ->
+            assertTrue(contrast(scheme.onPrimary, scheme.primary) >= 4.5)
+            assertTrue(contrast(scheme.onSurfaceVariant, scheme.background) >= 4.5)
+            assertTrue(contrast(scheme.onSurfaceVariant, scheme.surfaceContainerHigh) >= 4.5)
+            assertTrue(contrast(scheme.primary, scheme.background) >= 4.5)
+            assertTrue(contrast(scheme.error, scheme.background) >= 4.5)
+        }
+        assertTrue(contrast(OnApricot, Apricot) >= 4.5)
     }
 }

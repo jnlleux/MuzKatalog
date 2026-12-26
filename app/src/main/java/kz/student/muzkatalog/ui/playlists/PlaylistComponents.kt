@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material3.AlertDialog
@@ -27,9 +28,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import kz.student.muzkatalog.R
 import kz.student.muzkatalog.ui.components.Artwork
+import kz.student.muzkatalog.ui.components.LayoutButton
+import kz.student.muzkatalog.ui.components.rememberKazakhLayout
 import kz.student.muzkatalog.ui.theme.Radius
 import kz.student.muzkatalog.ui.theme.TabularNumbers
 
@@ -80,6 +84,7 @@ fun PlaylistNameDialog(
     // Пайдаланушы жаза бастағанға дейін «Атауын жазыңыз» қатесін көрсетпейміз
     var touched by rememberSaveable { mutableStateOf(false) }
     val error = validatePlaylistName(name)
+    val layout = rememberKazakhLayout()
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -90,10 +95,12 @@ fun PlaylistNameDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = {
-                    name = it
+                    name = layout.convert(it)
                     touched = true
                 },
                 label = { Text(stringResource(R.string.playlist_name_label)) },
+                trailingIcon = { LayoutButton(layout) },
+                keyboardOptions = KeyboardOptions(hintLocales = LocaleList("kk,ru")),
                 singleLine = true,
                 isError = touched && error != null,
                 supportingText = {

@@ -47,6 +47,8 @@ import kz.student.muzkatalog.R
 import kz.student.muzkatalog.data.mapper.toClockText
 import kz.student.muzkatalog.domain.model.Track
 import kz.student.muzkatalog.player.PlayerState
+import kz.student.muzkatalog.player.playable
+import kz.student.muzkatalog.ui.components.listDuration
 import kz.student.muzkatalog.ui.components.Artwork
 import kz.student.muzkatalog.ui.components.FullScreenLoading
 import kz.student.muzkatalog.ui.components.StateMessage
@@ -56,7 +58,7 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 @Composable
 fun PlaylistDetailRoute(
     playerState: PlayerState,
-    onPlayTrack: (Track, List<Track>) -> Unit,
+    onPlay: (Track, List<Track>) -> Unit,
     onTogglePause: () -> Unit,
     onGoToSearch: () -> Unit,
     onBack: () -> Unit,
@@ -97,7 +99,7 @@ fun PlaylistDetailRoute(
                 PlaylistContent(
                     state = s,
                     playerState = playerState,
-                    onPlayTrack = onPlayTrack,
+                    onPlayTrack = { onPlay(it, s.tracks.playable()) },
                     onTogglePause = onTogglePause,
                     onRemove = viewModel::removeTrack,
                     onGoToSearch = onGoToSearch
@@ -121,7 +123,7 @@ fun PlaylistDetailRoute(
 private fun PlaylistContent(
     state: PlaylistDetailUiState.Content,
     playerState: PlayerState,
-    onPlayTrack: (Track, List<Track>) -> Unit,
+    onPlayTrack: (Track) -> Unit,
     onTogglePause: () -> Unit,
     onRemove: (Long) -> Unit,
     onGoToSearch: () -> Unit
@@ -156,9 +158,9 @@ private fun PlaylistContent(
                         Button(
                             onClick = {
                                 if (playlistIsCurrent && !playerState.hasError) onTogglePause()
-                                else state.tracks.firstOrNull { it.previewUrl != null }?.let { onPlayTrack(it, state.tracks) }
+                                else state.tracks.firstOrNull { it.canPlay }?.let(onPlayTrack)
                             },
-                            enabled = state.tracks.any { it.previewUrl != null },
+                            enabled = state.tracks.any { it.canPlay },
                             modifier = Modifier.heightIn(min = Spacing.iconLarge)
                         ) {
                             Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
@@ -184,7 +186,7 @@ private fun PlaylistContent(
                 PlaylistTrackRow(
                     track = track,
                     playerState = playerState.takeIf { track.id == currentId },
-                    onClick = { onPlayTrack(track, state.tracks) },
+                    onClick = { onPlayTrack(track) },
                     onRemove = { onRemove(track.id) }
                 )
             }
@@ -205,7 +207,7 @@ private fun PlaylistTrackRow(
             .fillMaxWidth()
             .heightIn(min = Spacing.rowMinHeight)
             .clickable(
-                enabled = track.previewUrl != null,
+                enabled = track.canPlay,
                 onClickLabel = stringResource(R.string.track_play_action),
                 onClick = onClick
             )
@@ -224,7 +226,7 @@ private fun PlaylistTrackRow(
             val subtitle = when {
                 playerState?.hasError == true -> stringResource(R.string.player_error)
                 playerState?.isPlaying == true -> stringResource(R.string.track_now_playing)
-                track.previewUrl == null -> stringResource(R.string.track_no_preview)
+                !track.canPlay -> stringResource(R.string.track_no_preview)
                 else -> track.artistName
             }
             Text(
@@ -238,7 +240,7 @@ private fun PlaylistTrackRow(
         val trailing = if (playerState != null && playerState.durationMs > 0) {
             (playerState.durationMs - playerState.positionMs).toClockText()
         } else {
-            track.durationText
+            track.listDuration()
         }
         Text(trailing, style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = muted)
         IconButton(onClick = onRemove) {

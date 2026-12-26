@@ -12,9 +12,13 @@ import java.util.concurrent.TimeUnit
  */
 object NetworkModule {
 
-    private const val BASE_URL = "https://itunes.apple.com/"
+    private const val ITUNES_URL = "https://itunes.apple.com/"
+    private const val JAMENDO_URL = "https://api.jamendo.com/"
+    private const val YOUTUBE_URL = "https://www.googleapis.com/"
+    private const val LRCLIB_URL = "https://lrclib.net/"
 
-    fun createApi(): ItunesApi {
+    /** Бір клиент бәріне ортақ: API сұраныстары да, музыка жүктеу де бір қосылыс қорын қолданады. */
+    fun createClient(): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply {
             // Релизде сұраныстар Logcat-қа шықпауы керек
             level = if (BuildConfig.DEBUG) {
@@ -24,18 +28,39 @@ object NetworkModule {
             }
         }
 
-        val client = OkHttpClient.Builder()
+        return OkHttpClient.Builder()
             // Желі баяу болса, 15 секундтан кейін IOException (SocketTimeoutException)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(logging)
             .build()
+    }
 
-        return Retrofit.Builder()
-            .baseUrl(BASE_URL)
+    fun createItunesApi(client: OkHttpClient): ItunesApi =
+        retrofit(ITUNES_URL, client).create(ItunesApi::class.java)
+
+    fun createJamendoApi(client: OkHttpClient): JamendoApi =
+        retrofit(JAMENDO_URL, client).create(JamendoApi::class.java)
+
+    fun createYoutubeApi(client: OkHttpClient): YoutubeApi =
+        retrofit(YOUTUBE_URL, client).create(YoutubeApi::class.java)
+
+    fun createLrclibApi(client: OkHttpClient): LrclibApi =
+        retrofit(LRCLIB_URL, client).create(LrclibApi::class.java)
+
+    fun createSupabaseApi(client: OkHttpClient, projectUrl: String, publicKey: String): SupabaseApi {
+        val withKey = client.newBuilder()
+            .addInterceptor { chain ->
+                chain.proceed(chain.request().newBuilder().header("apikey", publicKey).build())
+            }
+            .build()
+        return retrofit(projectUrl.trimEnd('/') + "/", withKey).create(SupabaseApi::class.java)
+    }
+
+    private fun retrofit(baseUrl: String, client: OkHttpClient): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(baseUrl)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(ItunesApi::class.java)
-    }
 }

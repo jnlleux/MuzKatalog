@@ -34,6 +34,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import kz.student.muzkatalog.ui.components.listDuration
 import kz.student.muzkatalog.ui.reviews.ratingLabel
 import kz.student.muzkatalog.ui.reviews.RatingStars
 import kz.student.muzkatalog.ui.reviews.RatingInput
@@ -57,12 +58,13 @@ import kz.student.muzkatalog.data.mapper.toClockText
 import kz.student.muzkatalog.domain.model.Album
 import kz.student.muzkatalog.domain.model.Track
 import kz.student.muzkatalog.player.PlayerState
+import kz.student.muzkatalog.player.playable
 import kz.student.muzkatalog.ui.components.Artwork
 import kz.student.muzkatalog.ui.components.FullScreenLoading
 import kz.student.muzkatalog.ui.components.OfflineBanner
 import kz.student.muzkatalog.ui.components.StateMessage
 import kz.student.muzkatalog.ui.components.body
-import kz.student.muzkatalog.ui.components.rememberCoverColors
+import kz.student.muzkatalog.ui.components.brandColors
 import kz.student.muzkatalog.ui.components.title
 import kz.student.muzkatalog.ui.playlists.AddToPlaylistSheet
 import kz.student.muzkatalog.ui.playlists.AddToPlaylistViewModel
@@ -76,7 +78,7 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 @Composable
 fun AlbumRoute(
     playerState: PlayerState,
-    onPlayTrack: (Track, List<Track>) -> Unit,
+    onPlay: (Track, List<Track>) -> Unit,
     onTogglePause: () -> Unit,
     onBack: () -> Unit,
     /** Рецензия бетін ашу: (альбом id, альдын ала таңдалған баға, 0 – таңдалмаған). */
@@ -89,7 +91,8 @@ fun AlbumRoute(
     AlbumScreen(
         state = state,
         playerState = playerState,
-        onPlayTrack = onPlayTrack,
+        // Кезек – альбомның өзі: трек біткенде келесісі басталады
+        onPlayTrack = { onPlay(it, (state as? AlbumUiState.Content)?.tracks.orEmpty().playable()) },
         onTogglePause = onTogglePause,
         onAddToPlaylist = addViewModel::open,
         onWriteReview = { rating -> (state as? AlbumUiState.Content)?.let { onWriteReview(it.album.id, rating) } },
@@ -108,7 +111,7 @@ fun AlbumRoute(
 fun AlbumScreen(
     state: AlbumUiState,
     playerState: PlayerState,
-    onPlayTrack: (Track, List<Track>) -> Unit,
+    onPlayTrack: (Track) -> Unit,
     onTogglePause: () -> Unit,
     onAddToPlaylist: (Track) -> Unit,
     onWriteReview: (Int) -> Unit,
@@ -166,14 +169,14 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
 private fun AlbumContent(
     state: AlbumUiState.Content,
     playerState: PlayerState,
-    onPlayTrack: (Track, List<Track>) -> Unit,
+    onPlayTrack: (Track) -> Unit,
     onTogglePause: () -> Unit,
     onAddToPlaylist: (Track) -> Unit,
     onWriteReview: (Int) -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit
 ) {
-    val colors = rememberCoverColors(state.album.artworkUrl)
+    val colors = brandColors()
     // Ойнап тұрған трек осы альбомдікі ме?
     val currentId = playerState.track?.id
     val albumIsCurrent = state.tracks.any { it.id == currentId }
@@ -188,12 +191,12 @@ private fun AlbumContent(
                 album = state.album,
                 colors = colors,
                 isPlaying = albumIsCurrent && playerState.isPlaying,
-                canPlay = state.tracks.any { it.previewUrl != null },
+                canPlay = state.tracks.any { it.canPlay },
                 onPlay = {
                     if (albumIsCurrent && !playerState.hasError) {
                         onTogglePause()
                     } else {
-                        state.tracks.firstOrNull { it.previewUrl != null }?.let { onPlayTrack(it, state.tracks) }
+                        state.tracks.firstOrNull { it.canPlay }?.let(onPlayTrack)
                     }
                 },
                 onBack = onBack
@@ -236,7 +239,7 @@ private fun AlbumContent(
                 albumArtist = state.album.artistName,
                 playerState = playerState.takeIf { track.id == currentId },
                 accent = colors.accentText,
-                onClick = { onPlayTrack(track, state.tracks) },
+                onClick = { onPlayTrack(track) },
                 onAddToPlaylist = { onAddToPlaylist(track) },
                 modifier = Modifier.widthIn(max = Spacing.contentMaxWidth)
             )
@@ -435,7 +438,7 @@ private fun TrackItem(
     onAddToPlaylist: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val hasPreview = track.previewUrl != null
+    val hasPreview = track.canPlay
     val isCurrent = playerState != null
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -503,7 +506,7 @@ private fun TrackItem(
         val trailing = if (playerState != null && playerState.durationMs > 0) {
             (playerState.durationMs - playerState.positionMs).toClockText()
         } else {
-            track.durationText
+            track.listDuration()
         }
         Text(
             text = trailing,
@@ -536,7 +539,7 @@ private fun AlbumPreview() {
         AlbumScreen(
             state = AlbumUiState.Content(previewAlbum, previewTracks, false, null),
             playerState = PlayerState(previewTracks[0], isPlaying = true, positionMs = 18_000, durationMs = 30_000),
-            onPlayTrack = { _, _ -> }, onTogglePause = {}, onAddToPlaylist = {}, onWriteReview = {}, onRetry = {}, onBack = {}
+            onPlayTrack = {}, onTogglePause = {}, onAddToPlaylist = {}, onWriteReview = {}, onRetry = {}, onBack = {}
         )
     }
 }

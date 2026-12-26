@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Search
@@ -49,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,10 +61,16 @@ import kz.student.muzkatalog.domain.model.Album
 import kz.student.muzkatalog.domain.model.Track
 import kz.student.muzkatalog.ui.components.Artwork
 import kz.student.muzkatalog.ui.components.FullScreenLoading
+import kz.student.muzkatalog.ui.components.LayoutButton
 import kz.student.muzkatalog.ui.components.OfflineBanner
 import kz.student.muzkatalog.ui.components.StateMessage
+import kz.student.muzkatalog.ui.components.ThemeButton
 import kz.student.muzkatalog.ui.components.body
-import kz.student.muzkatalog.ui.components.rememberCoverColors
+import kz.student.muzkatalog.ui.components.brandColors
+import kz.student.muzkatalog.ui.components.glass
+import kz.student.muzkatalog.ui.components.listDuration
+import kz.student.muzkatalog.ui.components.rememberKazakhLayout
+import kz.student.muzkatalog.ui.components.rememberThemeToggle
 import kz.student.muzkatalog.ui.components.title
 import kz.student.muzkatalog.ui.theme.MuzKatalogTheme
 import kz.student.muzkatalog.ui.theme.Radius
@@ -77,7 +85,10 @@ private const val PREVIEW_TRACKS = 5
 @Composable
 fun SearchRoute(
     onAlbumClick: (Long) -> Unit,
-    onPlayTrack: (Track, List<Track>) -> Unit,
+    onPlayTrack: (Track) -> Unit,
+    onProfileClick: () -> Unit,
+    /** Іздеу өрісі бос кездегі мазмұн (каталог). */
+    idleContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
 ) {
@@ -92,6 +103,9 @@ fun SearchRoute(
         onRetry = viewModel::retry,
         onAlbumClick = onAlbumClick,
         onPlayTrack = onPlayTrack,
+        onProfileClick = onProfileClick,
+        onToggleTheme = rememberThemeToggle(),
+        idleContent = idleContent,
         modifier = modifier
     )
 }
@@ -105,12 +119,15 @@ fun SearchScreen(
     onFilterChange: (SearchFilter) -> Unit,
     onRetry: () -> Unit,
     onAlbumClick: (Long) -> Unit,
-    onPlayTrack: (Track, List<Track>) -> Unit,
+    onPlayTrack: (Track) -> Unit,
+    onProfileClick: () -> Unit,
+    onToggleTheme: () -> Unit,
+    idleContent: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Тректі басқанда: превью болса – тыңдаймыз, болмаса – альбомын ашамыз
     val onTrackClick: (Track) -> Unit = { track ->
-        if (track.previewUrl != null) onPlayTrack(track, (state.result as? SearchResultState.Results)?.tracks.orEmpty()) else track.albumId?.let(onAlbumClick)
+        if (track.canPlay) onPlayTrack(track) else track.albumId?.let(onAlbumClick)
     }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // Реті маңызды: алдымен енді шектейміз, содан кейін қалған орынды толтырамыз
@@ -119,41 +136,60 @@ fun SearchScreen(
                 .widthIn(max = Spacing.contentMaxWidth)
                 .fillMaxSize()
         ) {
-            SearchField(query, onQueryChange)
-            FilterRow(state.filter, onFilterChange)
-            SearchResult(state.result, state.filter, onRetry, onFilterChange, onAlbumClick, onTrackClick)
+            Row(
+                modifier = Modifier.padding(start = Spacing.l, end = Spacing.xs, top = Spacing.s),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SearchField(query, onQueryChange, Modifier.weight(1f))
+                ThemeButton(onToggleTheme)
+                IconButton(onClick = onProfileClick) {
+                    Icon(Icons.Outlined.AccountCircle, contentDescription = stringResource(R.string.profile_title))
+                }
+            }
+            if (state.result == SearchResultState.Idle) {
+                idleContent()
+            } else {
+                FilterRow(state.filter, onFilterChange)
+                SearchResult(state.result, state.filter, onRetry, onFilterChange, onAlbumClick, onTrackClick)
+            }
         }
     }
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val focusManager = LocalFocusManager.current
+    val layout = rememberKazakhLayout()
     // Сызығы жоқ, толық дөңгелек өріс (DESIGN.md: pill)
     TextField(
         value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.s),
-        placeholder = { Text(stringResource(R.string.search_hint)) },
+        onValueChange = { onQueryChange(layout.convert(it)) },
+        modifier = modifier,
+        placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
+                    }
                 }
+                LayoutButton(layout)
             }
         },
         singleLine = true,
         shape = CircleShape,
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedContainerColor = glass(),
+            unfocusedContainerColor = glass(),
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent
         ),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardOptions = KeyboardOptions(
+            imeAction = ImeAction.Search,
+            // Телефон пернетақтасына кеңес: қазақша не орысша ашылсын
+            hintLocales = LocaleList("kk,ru")
+        ),
         // «Іздеу» пернесі пернетақтаны жасырады (іздеу debounce арқылы өзі жүреді)
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() })
     )
@@ -174,7 +210,7 @@ private fun FilterRow(selected: SearchFilter, onFilterChange: (SearchFilter) -> 
                 shape = CircleShape,
                 // Таңдалған чип – қара, қалғандары – сұр (DESIGN.md)
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = glass(),
                     labelColor = MaterialTheme.colorScheme.onSurface,
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -207,11 +243,7 @@ private fun SearchResult(
     onTrackClick: (Track) -> Unit
 ) {
     when (result) {
-        SearchResultState.Idle -> StateMessage(
-            icon = Icons.Outlined.Search,
-            title = stringResource(R.string.search_idle_title),
-            body = stringResource(R.string.search_idle_body)
-        )
+        SearchResultState.Idle -> Unit // бұл күйде idleContent көрсетіледі
 
         SearchResultState.Loading -> FullScreenLoading()
 
@@ -296,7 +328,7 @@ private fun LazyGridScope.allSections(
                 kind = stringResource(R.string.kind_track),
                 title = topTrack.name,
                 artist = topTrack.artistName,
-                meta = topTrack.durationText,
+                meta = topTrack.listDuration(),
                 onClick = { onTrackClick(topTrack) }
             )
         }
@@ -357,7 +389,7 @@ private fun TopResultCard(
     meta: String?,
     onClick: () -> Unit
 ) {
-    val colors = rememberCoverColors(artworkUrl)
+    val colors = brandColors()
     Surface(
         onClick = onClick,
         shape = Radius.large,
@@ -496,7 +528,7 @@ private fun TrackRow(track: Track, onClick: () -> Unit) {
             )
         }
         Text(
-            text = track.durationText,
+            text = track.listDuration(),
             style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -538,7 +570,7 @@ private fun SearchAllPreview() {
             state = SearchUiState(
                 result = SearchResultState.Results(previewTracks, previewAlbums, false, AppError.NoInternet)
             ),
-            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = { _, _ -> }
+            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = {}, onProfileClick = {}, onToggleTheme = {}, idleContent = {}
         )
     }
 }
@@ -550,7 +582,7 @@ private fun SearchErrorPreview() {
         SearchScreen(
             query = "dimash",
             state = SearchUiState(result = SearchResultState.Error(AppError.NoInternet)),
-            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = { _, _ -> }
+            onQueryChange = {}, onFilterChange = {}, onRetry = {}, onAlbumClick = {}, onPlayTrack = {}, onProfileClick = {}, onToggleTheme = {}, idleContent = {}
         )
     }
 }

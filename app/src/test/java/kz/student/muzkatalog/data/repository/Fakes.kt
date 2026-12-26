@@ -16,9 +16,16 @@ class FakeItunesApi : ItunesApi {
     var response = ItunesResponseDto()
     var error: Throwable? = null
 
-    override suspend fun search(term: String, entity: String, limit: Int, country: String): ItunesResponseDto {
+    /** Белгілі бір сөзге бөлек жауап; болмаса – response. */
+    val responsesByTerm = mutableMapOf<String, ItunesResponseDto>()
+    val searchedTerms = mutableListOf<String>()
+
+    override suspend fun search(
+        term: String, entity: String, limit: Int, country: String, attribute: String?
+    ): ItunesResponseDto {
+        searchedTerms += term
         error?.let { throw it }
-        return response
+        return responsesByTerm[term] ?: response
     }
 
     override suspend fun albumTracks(collectionId: Long, entity: String, country: String): ItunesResponseDto {
@@ -68,6 +75,8 @@ class FakeMusicDao : MusicDao {
     override fun observeAlbumTracks(albumId: Long): Flow<List<TrackEntity>> =
         tracks.map { all -> all.values.filter { it.albumId == albumId }.sortedBy { it.trackNumber } }
 
+    override suspend fun allTracks(): List<TrackEntity> = tracks.value.values.toList()
+
     override suspend fun getTrack(trackId: Long): TrackEntity? = tracks.value[trackId]
 
     override suspend fun deleteOldSearchResults(before: Long): Int {
@@ -79,6 +88,12 @@ class FakeMusicDao : MusicDao {
     override suspend fun deleteOldTracks(before: Long): Int {
         val old = tracks.value.values.filter { it.cachedAt < before }
         tracks.value = tracks.value - old.map { it.trackId }.toSet()
+        return old.size
+    }
+
+    override suspend fun deleteOldAlbums(before: Long): Int {
+        val old = albums.value.values.filter { it.cachedAt < before }
+        albums.value = albums.value - old.map { it.albumId }.toSet()
         return old.size
     }
 }

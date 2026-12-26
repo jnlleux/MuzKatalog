@@ -9,14 +9,10 @@ import androidx.compose.ui.unit.sp
 import kz.student.muzkatalog.R
 
 /**
- * Тақырыптарға арналған кең шрифт.
- * Unbounded-те қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ) жоқ болды,
- * сондықтан олар басқа шрифтпен шығып тұрды. Montserrat-та бәрі бар.
+ * Тақырыптар: Onest Bold. Қазақ әріптерінің бәрі бар (Ә Ғ Қ Ң Ө Ұ Ү Һ І).
+ * Лицензиясы: docs/OFL-Onest.txt.
  */
-val Montserrat = FontFamily(
-    Font(R.font.montserrat_semibold, FontWeight.SemiBold),
-    Font(R.font.montserrat_bold, FontWeight.Bold),
-)
+val HeadingFont = FontFamily(Font(R.font.onest_bold, FontWeight.Bold))
 
 /** Қалған барлық мәтінге арналған шрифт. */
 val GolosText = FontFamily(
@@ -28,12 +24,16 @@ val GolosText = FontFamily(
 /** Сандар бағанда тураланып тұруы үшін (ұзақтық, жыл). */
 val TabularNumbers = TextStyle(fontFeatureSettings = "tnum")
 
+/** Ән мәтіні: алыстан оқылатындай ірі. */
+val LyricsStyle = TextStyle(fontFamily = GolosText, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 32.sp)
+
 /** Шкала: DESIGN.md, «Типографика» кестесі. */
 val AppTypography = Typography(
-    headlineMedium = TextStyle(fontFamily = Montserrat, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp),
-    headlineSmall = TextStyle(fontFamily = Montserrat, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp),
-    titleLarge = TextStyle(fontFamily = Montserrat, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp),
-    titleMedium = TextStyle(fontFamily = Montserrat, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
+    displayMedium = TextStyle(fontFamily = HeadingFont, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp),
+    headlineMedium = TextStyle(fontFamily = HeadingFont, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp),
+    headlineSmall = TextStyle(fontFamily = HeadingFont, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp),
+    titleLarge = TextStyle(fontFamily = HeadingFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontFamily = HeadingFont, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp),
     titleSmall = TextStyle(fontFamily = GolosText, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
     bodyLarge = TextStyle(fontFamily = GolosText, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontFamily = GolosText, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),

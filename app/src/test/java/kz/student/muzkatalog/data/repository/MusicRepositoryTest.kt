@@ -75,4 +75,50 @@ class MusicRepositoryTest {
         assertEquals(2, repository.observeAlbumTracks(10L).first().size)
         assertTrue(dao.albums.value.containsKey(10L))
     }
+
+    @Test
+    fun `ескі кэш тазаланады, жаңасы қалады`() = runTest {
+        // Репозиторий cachedAt = 1000 деп сақтайды
+        val albumDto = trackDto(0, "").copy(wrapperType = "collection")
+        api.response = ItunesResponseDto(2, listOf(albumDto, trackDto(1, "А")))
+        repository.refreshAlbum(10L)
+        repository.refreshSearch("dimash", SearchType.TRACK)
+
+        // Шек cachedAt-қа тең: дерек әлі ескі емес
+        assertEquals(0, repository.clearOldCache(olderThan = 1_000L))
+        // Бір іздеу жолы + бір трек + бір альбом
+        assertEquals(3, repository.clearOldCache(olderThan = 1_001L))
+        assertTrue(repository.observeTracks("dimash").first().isEmpty())
+        assertTrue(dao.albums.value.isEmpty())
+    }
+
+    @Test
+    fun `қазақша сөз латынша да ізделіп, өз сөзімен сақталады`() = runTest {
+        api.responsesByTerm["димаш"] = ItunesResponseDto(1, listOf(trackDto(1, "Қазақша")))
+        api.responsesByTerm["dimash"] = ItunesResponseDto(2, listOf(trackDto(1, "Қазақша"), trackDto(2, "SOS")))
+
+        repository.refreshSearch("Димаш", SearchType.TRACK)
+
+        assertEquals(listOf("димаш", "dimash"), api.searchedTerms)
+        assertEquals(listOf("Қазақша", "SOS"), repository.observeTracks("Димаш").first().map { it.name })
+    }
+
+    @Test
+    fun `нәтиже жеткілікті болса, артық сұраныс кетпейді`() = runTest {
+        api.response = ItunesResponseDto(10, List(10) { trackDto(it + 1L, "Ән $it") })
+        repository.refreshSearch("Димаш", SearchType.TRACK)
+        assertEquals(listOf("димаш"), api.searchedTerms)
+    }
+
+    @Test
+    fun `интернетсіз жаңа сөз базадағы тректерден ізделеді, қазақша да`() = runTest {
+        api.response = ItunesResponseDto(1, listOf(trackDto(1, "SOS").copy(artistName = "Dimash")))
+        repository.refreshSearch("басқа сөз", SearchType.TRACK)
+        api.error = IOException("offline")
+
+        assertEquals(RefreshResult.Error(AppError.NoInternet), repository.refreshSearch("Димаш", SearchType.TRACK))
+        assertEquals("SOS", repository.observeTracks("Димаш").first().single().name)
+        repository.refreshSearch("жоқ нәрсе", SearchType.TRACK)
+        assertTrue(repository.observeTracks("жоқ нәрсе").first().isEmpty())
+    }
 }

@@ -13,6 +13,8 @@
 - Жоба: «Әуен каталогы», Android, Kotlin + Jetpack Compose, MVVM, Room, Retrofit, қолмен DI (`di/AppContainer.kt`), навигация `ui/navigation/AppNavigation.kt`.
 - Интерфейстегі барлық мәтін **қазақша** және тек `res/values/strings.xml` арқылы. Код түсініктемелері де қазақша.
 - UI ережелері `DESIGN.md`-да: тек токендер (`Spacing`, `MaterialTheme.colorScheme`, `MaterialTheme.typography`), жаңа түс немесе қатаң сан жазбау.
+- **Жаңарды:** төмендегі «Сервер жоқ» деген шарт өзгерді. Supabase бапталса, аккаунт серверде болады және тіркелгенде поштаға код келеді (`CloudAuthRepository`, `CodeScreen`).
+- **Іске асырылды (2026-12-22).** Спецификациядан айырмасы: minSdk 26 (PBKDF2WithHmacSHA256 одан төменде жоқ), Snackbar орнына Toast, миграция тесті 1-нұсқа базасын қолмен жасайды.
 - Тек курста өтілген құралдар. **Жаңа кітапхана қоспау** (Firebase, Hilt, DataStore жоқ).
 
 ## 2. Не жасаймыз (қысқаша)

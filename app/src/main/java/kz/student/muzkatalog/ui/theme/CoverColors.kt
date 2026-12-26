@@ -8,7 +8,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Мұқабадан алынған түстер (фирмалық ход, DESIGN.md).
+ * Түсті карточка мен беттің реңктері.
  * container – ақ мәтінмен карточка фоны; soft – альбом бетінің жоғарғы бөлігі;
  * accentText – фондағы «ойнап тұр» мәтіні.
  */
@@ -59,12 +59,9 @@ fun coverColorsFrom(base: Color, background: Color): CoverColors {
 
     return CoverColors(
         container = container,
-        onContainer = Color.White,
-        onContainerMuted = Color.White.copy(alpha = 0.8f),
+        onContainer = Mist,
+        onContainerMuted = Mist.copy(alpha = 0.8f),
         soft = soft,
         accentText = accentText
     )
 }
-
-/** Мұқаба жоқ немесе әлі жүктелмеген кезде. */
-fun fallbackCoverColors(background: Color) = coverColorsFrom(TintFallback, background)

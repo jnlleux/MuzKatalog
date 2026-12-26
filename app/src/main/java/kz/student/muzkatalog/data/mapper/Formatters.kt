@@ -24,6 +24,9 @@ fun String?.toReleaseYear(): Int? = this?.take(4)?.toIntOrNull()
 fun String.toLargeArtwork(size: Int = 600): String =
     replace("100x100bb", "${size}x${size}bb")
 
+/** Тордағы карточкаға 600 px артық: кішірегі тез жүктеледі әрі кэште аз орын алады. */
+fun String.toThumbnail(): String = replace("600x600bb", "300x300bb").replace("width=600", "width=300")
+
 /** Іздеу сөзін бір қалыпқа келтіреміз: " Dimash  " мен "dimash" – бір кэш. */
 fun String.normalizeQuery(): String = trim().lowercase().replace(Regex("\\s+"), " ")
 

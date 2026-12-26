@@ -19,11 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Album
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -48,6 +45,7 @@ import kz.student.muzkatalog.R
 import kz.student.muzkatalog.domain.model.Album
 import kz.student.muzkatalog.ui.components.Artwork
 import kz.student.muzkatalog.ui.components.FullScreenLoading
+import kz.student.muzkatalog.ui.components.ScreenTopBar
 import kz.student.muzkatalog.ui.components.StateMessage
 import kz.student.muzkatalog.ui.theme.MuzKatalogTheme
 import kz.student.muzkatalog.ui.theme.Spacing
@@ -103,7 +101,7 @@ fun ReviewEditorScreen(
             // Пернетақта ашылса, бет оның үстіне көтеріледі
             .imePadding()
     ) {
-        TopBar(
+        ScreenTopBar(
             title = stringResource(if (isNew) R.string.review_write else R.string.review_edit_title),
             onBack = goBack
         )
@@ -130,27 +128,6 @@ fun ReviewEditorScreen(
     }
     if (askDelete) {
         DeleteReviewDialog(onConfirm = onDelete, onDismiss = { askDelete = false })
-    }
-}
-
-@Composable
-private fun TopBar(title: String, onBack: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() }
-        )
     }
 }
 

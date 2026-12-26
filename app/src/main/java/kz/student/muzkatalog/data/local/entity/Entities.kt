@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import kz.student.muzkatalog.domain.model.CatalogSection
 import kz.student.muzkatalog.domain.model.SearchType
 
 /** Желіден келген трек кэші. cachedAt – қашан сақталғаны (ескісін тазалау үшін). */
@@ -50,9 +51,60 @@ data class SearchResultEntity(
     val cachedAt: Long
 )
 
-@Entity(tableName = "playlists")
+/** Жергілікті аккаунт. Құпия сөздің өзі емес, тек хэші мен salt-ы сақталады. */
+@Entity(tableName = "users", indices = [Index(value = ["email"], unique = true)])
+data class UserEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    /** Әрқашан кіші әріппен, бос орынсыз (normalizeEmail). */
+    val email: String,
+    val passwordHash: String,
+    val salt: String,
+    val createdAt: Long
+)
+
+/**
+ * Телефонда сақталған трек. Аудионың өзі files/music/<fileName> ішінде:
+ * үлкен файлды дерекқорға салсақ, ол баяулап, шектен асады.
+ */
+@Entity(tableName = "saved_tracks", indices = [Index(value = ["userId", "remoteId"], unique = true)])
+data class SavedTrackEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val userId: Long,
+    val remoteId: String,
+    val title: String,
+    val artist: String,
+    val artworkUrl: String?,
+    val license: String?,
+    val durationMs: Long?,
+    val fileName: String,
+    val addedAt: Long
+)
+
+/** Каталогқа кіретін трек. Трек дерегі tracks кестесінде, мұнда бөлімі мен реті ғана. */
+@Entity(tableName = "catalog_tracks", indices = [Index("section")])
+data class CatalogTrackEntity(
+    @PrimaryKey val trackId: Long,
+    val section: CatalogSection,
+    val position: Int,
+    /** Jamendo id-і; iTunes превьюінде null. */
+    val remoteId: String? = null,
+    /** null – автор жүктеуге рұқсат бермеген. */
+    val downloadUrl: String? = null,
+    val license: String? = null
+)
+
+/** Жүктеліп болған бөлік: каталог толтыру үзілсе, қалғанынан жалғасады. */
+@Entity(tableName = "catalog_batches")
+data class CatalogBatchEntity(
+    @PrimaryKey val batchKey: String,
+    val loadedAt: Long
+)
+
+@Entity(tableName = "playlists", indices = [Index("userId")])
 data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val userId: Long,
     val name: String,
     val createdAt: Long
 )
@@ -81,12 +133,13 @@ data class PlaylistTrackEntity(
 )
 
 /**
- * Альбомға бір рецензия. Альбом атауы мен мұқабасы осында да сақталады:
+ * Әр пайдаланушыдан альбомға бір рецензия. Альбом атауы мен мұқабасы осында да сақталады:
  * кэш тазаланса да, рецензиялар экраны толық көрінеді.
  */
-@Entity(tableName = "reviews")
+@Entity(tableName = "reviews", primaryKeys = ["userId", "albumId"])
 data class ReviewEntity(
-    @PrimaryKey val albumId: Long,
+    val userId: Long,
+    val albumId: Long,
     val albumName: String,
     val artistName: String,
     val artworkUrl: String?,

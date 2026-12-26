@@ -11,16 +11,14 @@ data class PlayerState(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val hasError: Boolean = false,
-    val hasPrevious: Boolean = false,
-    val hasNext: Boolean = false,
-    val shuffled: Boolean = false,
-    val repeatOne: Boolean = false
+    /** Кезектегі келесі әндер (ең көбі 10). */
+    val upNext: List<Track> = emptyList(),
+    /** true – әнді YouTube плеері ойнатады, MediaPlayer қатыспайды. */
+    val isVideo: Boolean = false,
+    /** YouTube-тағы ән сұралған сайын өседі: VideoViewModel соған қарап іздейді не кідіртеді. */
+    val videoRequests: Int = 0
 ) {
-    val canSeek: Boolean
-        get() = track != null && durationMs > 0 && !isLoading && !hasError
-
-    fun seekTarget(requestedMs: Long): Long? =
-        if (canSeek) requestedMs.coerceIn(0L, durationMs) else null
+    val hasNext: Boolean get() = upNext.isNotEmpty()
 
     /** 0f..1f: превью сақинасы мен прогресс сызығы үшін. */
     val progress: Float
@@ -28,19 +26,31 @@ data class PlayerState(
 }
 
 /**
- * 30 секундтық превью ойнатқыш. Интерфейс болғандықтан, тестте
+ * Ойнатқыш: iTunes превьюі, Jamendo-дағы толық трек және телефондағы файл. Интерфейс болғандықтан, тестте
  * MediaPlayer-сіз жалған нұсқасын қолдана аламыз.
  */
 interface PreviewPlayer {
     val state: StateFlow<PlayerState>
 
     /** Басқа трек болса – соны бастайды, сол трек болса – кідіртеді/жалғастырады. */
-    fun play(track: Track, source: List<Track> = listOf(track))
-    fun toggleRepeat()
-    fun toggleShuffle()
-    fun previous()
-    fun next()
-    fun seekTo(positionMs: Long)
+    fun play(track: Track)
+
+    /** play сияқты, бірақ трек біткенде queue ішіндегі келесісі өзі басталады. */
+    fun playQueue(track: Track, queue: List<Track>)
+
+    /** Кезектегі басқа әнге секіру: кезек өзгермейді. */
+    fun jumpTo(track: Track)
+
+    /** Кезектің соңына қосады: «Менің толқыным» осылай бітпейді. */
+    fun addToQueue(tracks: List<Track>)
     fun togglePause()
+    fun seekTo(positionMs: Long)
+    fun next()
+
+    /** Трек 3 секундтан артық ойнаса – басына, әйтпесе алдыңғы трекке. */
+    fun previous()
     fun stop()
 }
+
+/** Кезекке тек аудиосы бар тректер кіреді, әйтпесе ойнату сол жерде тоқтап қалады. */
+fun List<Track>.playable(): List<Track> = filter { it.canPlay }

@@ -2,6 +2,9 @@ package kz.student.muzkatalog.data.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kz.student.muzkatalog.data.auth.SessionStore
+import kz.student.muzkatalog.data.auth.forCurrentUser
+import kz.student.muzkatalog.data.auth.requireUserId
 import kz.student.muzkatalog.data.local.dao.ReviewDao
 import kz.student.muzkatalog.data.local.entity.ReviewEntity
 import kz.student.muzkatalog.data.mapper.toReview
@@ -17,20 +20,26 @@ interface ReviewRepository {
 
 class ReviewRepositoryImpl(
     private val dao: ReviewDao,
+    private val session: SessionStore,
     private val now: () -> Long = System::currentTimeMillis
 ) : ReviewRepository {
 
     override fun observeReviews(): Flow<List<Review>> =
-        dao.observeReviews().map { list -> list.map { it.toReview() } }
+        session.forCurrentUser(emptyList()) { userId ->
+            dao.observeReviews(userId).map { list -> list.map { it.toReview() } }
+        }
 
     override fun observeReview(albumId: Long): Flow<Review?> =
-        dao.observeReview(albumId).map { it?.toReview() }
+        session.forCurrentUser<Review?>(empty = null) { userId ->
+            dao.observeReview(userId, albumId).map { it?.toReview() }
+        }
 
     override suspend fun saveReview(album: Album, rating: Int, text: String) {
         // Баға әрқашан 1..5 аралығында болсын
         require(rating in 1..5) { "rating must be 1..5" }
         dao.saveReview(
             ReviewEntity(
+                userId = session.requireUserId(),
                 albumId = album.id,
                 albumName = album.name,
                 artistName = album.artistName,
@@ -42,5 +51,6 @@ class ReviewRepositoryImpl(
         )
     }
 
-    override suspend fun deleteReview(albumId: Long) = dao.deleteReview(albumId)
+    override suspend fun deleteReview(albumId: Long) =
+        dao.deleteReview(session.requireUserId(), albumId)
 }

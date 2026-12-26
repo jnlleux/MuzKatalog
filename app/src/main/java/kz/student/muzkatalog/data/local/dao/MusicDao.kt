@@ -85,17 +85,38 @@ interface MusicDao {
     @Query("SELECT * FROM tracks WHERE trackId = :trackId")
     suspend fun getTrack(trackId: Long): TrackEntity?
 
+    /** Интернетсіз іздеуге: базадағы барлық трек. */
+    @Query("SELECT * FROM tracks")
+    suspend fun allTracks(): List<TrackEntity>
+
     // --- Кэшті тазалау (WorkManager шақырады) ---
 
     @Query("DELETE FROM search_results WHERE cachedAt < :before")
     suspend fun deleteOldSearchResults(before: Long): Int
 
-    /** Плейлисттегі тректерді өшірмейміз, әйтпесе плейлист бос қалады. */
+    /** Плейлисттегі, каталогтағы, белгіленген және тарихтағы тректерді өшірмейміз, әйтпесе олар бос қалады. */
     @Query(
         """
         DELETE FROM tracks WHERE cachedAt < :before
         AND trackId NOT IN (SELECT trackId FROM playlist_tracks)
+        AND trackId NOT IN (SELECT trackId FROM catalog_tracks)
+        AND trackId NOT IN (SELECT trackId FROM track_reactions)
+        AND trackId NOT IN (SELECT trackId FROM listen_history)
         """
     )
     suspend fun deleteOldTracks(before: Long): Int
+
+    /** Рецензия жазылған альбом қалады: оның беті офлайн да ашылуы керек. */
+    @Query(
+        """
+        DELETE FROM albums WHERE cachedAt < :before
+        AND albumId NOT IN (SELECT albumId FROM reviews)
+        """
+    )
+    suspend fun deleteOldAlbums(before: Long): Int
+
+    /** Үш кесте бір транзакцияда тазаланады, өшкен жол саны қайтарылады. */
+    @Transaction
+    suspend fun deleteOldCache(before: Long): Int =
+        deleteOldSearchResults(before) + deleteOldTracks(before) + deleteOldAlbums(before)
 }

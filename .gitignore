@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# API кілттері: командаластарға файлды бөлек беріңіз
+api-keys.properties
+
+# Релиз кілті мен құпия сөздер репоға түспейді
+keystore.properties
+*.jks
+*.keystore

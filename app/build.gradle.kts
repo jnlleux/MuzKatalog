@@ -1,7 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Релиз кілтінің құпия сөздері keystore.properties файлында (ол Git-ке түспейді).
+// Файл жоқ болса (мысалы, командаластың компьютерінде), релиз debug кілтімен жиналады.
+val keystoreFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
+}
+
+// Кілттер api-keys.properties файлынан оқылады, local.properties ішіндегісі оны басып тастайды
+val apiKeys = Properties().apply {
+    listOf("api-keys.properties", "local.properties").map(rootProject::file).filter { it.exists() }.forEach { file ->
+        file.inputStream().use { load(it) }
+    }
 }
 
 android {
@@ -12,10 +28,31 @@ android {
 
     defaultConfig {
         applicationId = "kz.student.muzkatalog"
-        minSdk = 24
+        minSdk = 26 // PBKDF2WithHmacSHA256 мен java.util.Base64 Android 8.0-ден бастап бар
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        // BuildConfig атауы → файлдағы кілт
+        mapOf(
+            "JAMENDO_CLIENT_ID" to "jamendo.clientId",
+            "YOUTUBE_API_KEY" to "youtube.apiKey",
+            "SUPABASE_URL" to "supabase.url",
+            "SUPABASE_KEY" to "supabase.key"
+        ).forEach { (name, key) ->
+            buildConfigField("String", name, "\"${apiKeys.getProperty(key, "").trim()}\"")
+        }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -27,8 +64,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Әзірге debug кілтімен қол қоямыз, соңғы аптада өз keystore-ымызға ауыстырамыз
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystoreFile.exists()) "release" else "debug")
         }
     }
     compileOptions {
@@ -39,6 +75,11 @@ android {
         compose = true
         buildConfig = true // BuildConfig.DEBUG арқылы логты релизде өшіреміз
     }
+}
+
+// Room дерекқор схемасын JSON түрінде сақтайды (Git-ке қосылады)
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -69,10 +110,15 @@ dependencies {
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.coil.compose)
-    implementation(libs.androidx.palette)
 
     debugImplementation(libs.leakcanary)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    // Эмуляторда жүретін тесттер: Room DAO және WorkManager
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.work.testing)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }

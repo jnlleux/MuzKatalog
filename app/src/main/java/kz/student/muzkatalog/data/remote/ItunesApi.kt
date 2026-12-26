@@ -10,13 +10,15 @@ import retrofit2.http.Query
  */
 interface ItunesApi {
 
-    /** Мысал: /search?term=dimash&entity=song&limit=25&country=KZ */
+    /** Мысал: /search?term=dimash&entity=song&limit=100&country=KZ */
     @GET("search")
     suspend fun search(
         @Query("term") term: String,
         @Query("entity") entity: String,
-        @Query("limit") limit: Int = 25,
-        @Query("country") country: String = "KZ"
+        @Query("limit") limit: Int = 100,
+        @Query("country") country: String = "KZ",
+        /** "artistTerm" – тек орындаушы атынан іздейді; null болса, жіберілмейді. */
+        @Query("attribute") attribute: String? = null
     ): ItunesResponseDto
 
     /**

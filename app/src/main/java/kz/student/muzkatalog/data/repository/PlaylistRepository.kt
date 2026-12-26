@@ -3,6 +3,9 @@ package kz.student.muzkatalog.data.repository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kz.student.muzkatalog.data.auth.SessionStore
+import kz.student.muzkatalog.data.auth.forCurrentUser
+import kz.student.muzkatalog.data.auth.requireUserId
 import kz.student.muzkatalog.data.local.dao.PlaylistDao
 import kz.student.muzkatalog.data.local.entity.PlaylistEntity
 import kz.student.muzkatalog.data.local.entity.PlaylistTrackEntity
@@ -12,7 +15,7 @@ import kz.student.muzkatalog.data.mapper.toTrack
 import kz.student.muzkatalog.domain.model.Playlist
 import kz.student.muzkatalog.domain.model.Track
 
-/** Плейлисттер тек құрылғыда, Room-да сақталады (желі жоқ). */
+/** Плейлисттер тек құрылғыда, Room-да сақталады (желі жоқ). Әр пайдаланушы тек өзінікін көреді. */
 interface PlaylistRepository {
     fun observePlaylists(): Flow<List<Playlist>>
     fun observePlaylistName(playlistId: Long): Flow<String?>
@@ -26,14 +29,17 @@ interface PlaylistRepository {
 
 class PlaylistRepositoryImpl(
     private val dao: PlaylistDao,
+    private val session: SessionStore,
     private val now: () -> Long = System::currentTimeMillis
 ) : PlaylistRepository {
 
     /** Плейлисттер мен олардың мұқабалары екі сұраныстан біріктіріледі (combine). */
     override fun observePlaylists(): Flow<List<Playlist>> =
-        combine(dao.observePlaylists(), dao.observePlaylistCovers()) { playlists, covers ->
-            val coverMap = covers.toCoverMap()
-            playlists.map { it.toPlaylist(coverMap[it.id].orEmpty()) }
+        session.forCurrentUser(emptyList()) { userId ->
+            combine(dao.observePlaylists(userId), dao.observePlaylistCovers(userId)) { playlists, covers ->
+                val coverMap = covers.toCoverMap()
+                playlists.map { it.toPlaylist(coverMap[it.id].orEmpty()) }
+            }
         }
 
     override fun observePlaylistName(playlistId: Long): Flow<String?> =
@@ -43,10 +49,10 @@ class PlaylistRepositoryImpl(
         dao.observePlaylistTracks(playlistId).map { list -> list.map { it.toTrack() } }
 
     override fun observePlaylistIdsWithTrack(trackId: Long): Flow<List<Long>> =
-        dao.observePlaylistIdsWithTrack(trackId)
+        session.forCurrentUser(emptyList()) { userId -> dao.observePlaylistIdsWithTrack(userId, trackId) }
 
     override suspend fun createPlaylist(name: String): Long =
-        dao.insertPlaylist(PlaylistEntity(name = name.trim(), createdAt = now()))
+        dao.insertPlaylist(PlaylistEntity(userId = session.requireUserId(), name = name.trim(), createdAt = now()))
 
     override suspend fun deletePlaylist(playlistId: Long) = dao.deletePlaylist(playlistId)
 

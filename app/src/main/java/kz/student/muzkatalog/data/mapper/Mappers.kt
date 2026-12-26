@@ -54,6 +54,7 @@ fun ItunesItemDto.toAlbumEntityOrNull(now: Long): AlbumEntity? {
 
 // ---------- Entity → экран моделі ----------
 
+/** Теріс id – толық трек (localTrackId), оң id – iTunes-тің 30 секундтық превьюі. */
 fun TrackEntity.toTrack() = Track(
     id = trackId,
     name = name,
@@ -62,7 +63,9 @@ fun TrackEntity.toTrack() = Track(
     albumName = albumName,
     artworkUrl = artworkUrl,
     previewUrl = previewUrl,
-    durationText = durationMs.toDurationText()
+    durationText = durationMs.toDurationText(),
+    isFullTrack = trackId < 0,
+    durationMs = durationMs
 )
 
 fun AlbumEntity.toAlbum() = Album(
