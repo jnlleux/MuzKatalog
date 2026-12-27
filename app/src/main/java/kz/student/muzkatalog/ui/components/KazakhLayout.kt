@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kz.student.muzkatalog.R
@@ -34,9 +35,10 @@ class KazakhLayout(private val prefs: SharedPreferences?, isOnByDefault: Boolean
 @Composable
 fun rememberKazakhLayout(): KazakhLayout {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
     return remember {
         // Компьютер пернетақтасы жалғанса, бірден ҚАЗ; телефонның өз пернетақтасында қазақша әріп бар
-        val hasComputerKeyboard = context.resources.configuration.keyboard == Configuration.KEYBOARD_QWERTY
+        val hasComputerKeyboard = configuration.keyboard == Configuration.KEYBOARD_QWERTY
         KazakhLayout(context.getSharedPreferences("search", Context.MODE_PRIVATE), hasComputerKeyboard)
     }
 }
