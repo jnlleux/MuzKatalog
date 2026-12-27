@@ -355,4 +355,5 @@
     <string name="player_back_five">5 секунд артқа</string>
     <string name="player_forward_five">5 секунд алға</string>
     <string name="player_repeat_one">Бір тректі қайталау</string>
+    <string name="player_shuffle">Кезекті араластыру</string>
 </resources>

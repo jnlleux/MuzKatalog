@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Forward5
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Replay5
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -169,6 +170,7 @@ fun PlayerRoute(
             if (reaction == Reaction.DISLIKE && actions.reaction != Reaction.DISLIKE) onNext()
             viewModel.toggleReaction(reaction)
         },
+        onToggleShuffle = viewModel::toggleShuffle,
         onToggleRepeat = viewModel::toggleRepeat,
         onToggleAutoplay = viewModel::toggleAutoplay,
         onSpeed = viewModel::setSpeed,
@@ -227,6 +229,7 @@ fun PlayerRoute(
 /** Плеер беті: фоны басты беттікіндей, жоғарыда айналатын табақ, астында басқару мен кезек. */
 @Composable
 fun PlayerScreen(
+    onToggleShuffle: () -> Unit,
     onToggleRepeat: () -> Unit,
     state: PlayerState,
     waveMode: WaveMode?,
@@ -340,6 +343,10 @@ fun PlayerScreen(
                             }
                             if (state.isVideo && state.hasError) FailedNote(muted, onRetry, onOpenYoutube)
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconToggleButton(settings.shuffle, { onToggleShuffle() }) {
+                                    Icon(Icons.Filled.Shuffle, stringResource(R.string.player_shuffle),
+                                        tint = if (settings.shuffle) MaterialTheme.colorScheme.primary else muted)
+                                }
                                 Box(Modifier.weight(1f)) { SeekBar(state, ink, muted, onSeek) }
                                 IconToggleButton(settings.repeatOne, { onToggleRepeat() }) {
                                     Icon(Icons.Filled.RepeatOne, stringResource(R.string.player_repeat_one),

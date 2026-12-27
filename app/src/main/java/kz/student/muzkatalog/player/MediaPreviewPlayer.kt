@@ -50,9 +50,16 @@ class MediaPreviewPlayer(
     private val position = PositionTracker()
     private var isBuffering = false
     private var prepareTimeout: Job? = null
-    private var queue: List<Track> = emptyList()
+    private val queue = PreviewQueue()
 
     init {
+        scope.launch {
+            settings.map { it.shuffle }.distinctUntilChanged().collect { enabled ->
+                val track = _state.value.track ?: return@collect
+                queue.setShuffle(track, enabled)
+                _state.update { it.copy(upNext = upNext(track)) }
+            }
+        }
         // Жылдамдық ойнап тұрғанда ауысса, бірден қолданылады
         scope.launch {
             settings.map { it.speed }.distinctUntilChanged().collect {
@@ -80,7 +87,7 @@ class MediaPreviewPlayer(
     override fun play(track: Track) = playQueue(track, emptyList())
 
     override fun playQueue(track: Track, queue: List<Track>) {
-        this.queue = queue
+        this.queue.select(track, queue, settings.value.shuffle)
         if (track.id == _state.value.track?.id && !_state.value.hasError && !_state.value.isVideo) {
             _state.update { it.copy(upNext = upNext(track)) }
             togglePause()
@@ -89,33 +96,24 @@ class MediaPreviewPlayer(
         start(track)
     }
 
-    /** Кезектегі көрші трек: step = +1 келесі, -1 алдыңғы. */
-    private fun neighbour(track: Track, step: Int): Track? {
-        val index = queue.indexOfFirst { it.id == track.id }
-        return if (index < 0) null else queue.getOrNull(index + step)
-    }
-
-    private fun upNext(track: Track): List<Track> {
-        val index = queue.indexOfFirst { it.id == track.id }
-        return if (index < 0) emptyList() else queue.drop(index + 1).take(UP_NEXT_SIZE)
-    }
+    private fun upNext(track: Track) = queue.upcoming(track, UP_NEXT_SIZE)
 
     override fun jumpTo(track: Track) = start(track)
 
     override fun addToQueue(tracks: List<Track>) {
-        queue = queue + tracks
+        queue.append(tracks)
         _state.update { state -> state.copy(upNext = state.track?.let(::upNext).orEmpty()) }
     }
 
     override fun next() {
         val track = _state.value.track ?: return
-        neighbour(track, +1)?.let(::start)
+        queue.neighbour(track, +1)?.let(::start)
     }
 
     override fun previous() {
         val current = _state.value
         val track = current.track ?: return
-        val previous = neighbour(track, -1)
+        val previous = queue.neighbour(track, -1)
         if (current.positionMs > RESTART_AFTER_MS || previous == null) seekTo(0) else start(previous)
     }
 
