@@ -30,15 +30,15 @@ interface UserDao {
     @Query("UPDATE users SET passwordHash = :hash, salt = :salt WHERE id = :userId")
     suspend fun updatePassword(userId: Long, hash: String, salt: String)
 
-    @Query("UPDATE playlists SET userId = :userId WHERE userId = 0")
+    @Query("UPDATE playlists SET userId = :userId WHERE userId IS NULL OR userId = 0")
     suspend fun claimPlaylists(userId: Long)
 
-    @Query("UPDATE reviews SET userId = :userId WHERE userId = 0")
+    @Query("UPDATE reviews SET userId = :userId WHERE userId IS NULL OR userId = 0")
     suspend fun claimReviews(userId: Long)
 
     /**
-     * Аккаунт жасайды. Авторизация жоқ кездегі (1-нұсқа) плейлисттер мен рецензиялар
-     * «иесіз» (userId = 0) тұр: олар бірінші тіркелген адамға беріледі.
+     * Аккаунт жасайды. Авторизация жоқ кездегі ескі плейлисттер мен рецензиялар
+     * иесіз күйде сақталып, бірінші тіркелген адамға бір транзакцияда беріледі.
      */
     @Transaction
     suspend fun register(user: UserEntity): Long {
@@ -74,12 +74,7 @@ interface UserDao {
     /** Аккаунт пен оның барлық дерегі бірге өшеді: не бәрі, не ештеңе. */
     @Transaction
     suspend fun deleteUserWithData(userId: Long) {
-        deletePlaylistsOf(userId) // playlist_tracks CASCADE арқылы өшеді
-        deleteReviewsOf(userId)
-        deleteSavedTracksOf(userId)
-        deleteReactionsOf(userId)
-        deleteHistoryOf(userId)
-        deleteFollowedOf(userId)
+        // Барлық userId FK-і ON DELETE CASCADE: бір DELETE толық тазалайды.
         deleteUser(userId)
     }
 }

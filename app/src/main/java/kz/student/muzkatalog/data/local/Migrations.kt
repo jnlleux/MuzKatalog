@@ -98,3 +98,105 @@ internal val MIGRATION_4_5_SQL = listOf(
         `trackId` INTEGER NOT NULL, `position` INTEGER NOT NULL, `loadedAt` INTEGER NOT NULL,
         PRIMARY KEY(`trackId`))"""
 )
+
+/** Пайдаланушы деректеріне FK/CASCADE қосылады; ескі иесіз плейлист пен рецензия сақталады. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_5_6_SQL.forEach(db::execSQL)
+    }
+}
+
+internal val MIGRATION_5_6_SQL = listOf(
+    // playlist_tracks-ті уақытша көшіреміз, себебі playlists кестесі қайта құрылады.
+    "CREATE TEMP TABLE `playlist_tracks_v5` AS SELECT `playlistId`, `trackId`, `addedAt` FROM `playlist_tracks`",
+    "DROP TABLE `playlist_tracks`",
+    """CREATE TABLE `playlists_new` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER,
+        `name` TEXT NOT NULL, `createdAt` INTEGER NOT NULL,
+        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+    )""",
+    """INSERT INTO `playlists_new` (`id`, `userId`, `name`, `createdAt`)
+        SELECT p.`id`, CASE WHEN p.`userId` = 0 THEN NULL ELSE p.`userId` END, p.`name`, p.`createdAt`
+        FROM `playlists` p
+        WHERE p.`userId` = 0 OR EXISTS (SELECT 1 FROM `users` u WHERE u.`id` = p.`userId`)""",
+    "DROP TABLE `playlists`",
+    "ALTER TABLE `playlists_new` RENAME TO `playlists`",
+    "CREATE INDEX `index_playlists_userId` ON `playlists` (`userId`)",
+    """CREATE TABLE `playlist_tracks` (
+        `playlistId` INTEGER NOT NULL, `trackId` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL,
+        PRIMARY KEY(`playlistId`, `trackId`),
+        FOREIGN KEY(`playlistId`) REFERENCES `playlists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+        FOREIGN KEY(`trackId`) REFERENCES `tracks`(`trackId`) ON UPDATE NO ACTION ON DELETE CASCADE
+    )""",
+    """INSERT INTO `playlist_tracks` (`playlistId`, `trackId`, `addedAt`)
+        SELECT p.`playlistId`, p.`trackId`, p.`addedAt` FROM `playlist_tracks_v5` p
+        INNER JOIN `playlists` l ON l.`id` = p.`playlistId`
+        INNER JOIN `tracks` t ON t.`trackId` = p.`trackId`""",
+    "CREATE INDEX `index_playlist_tracks_trackId` ON `playlist_tracks` (`trackId`)",
+    "DROP TABLE `playlist_tracks_v5`",
+
+    """CREATE TABLE `reviews_new` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER, `albumId` INTEGER NOT NULL,
+        `albumName` TEXT NOT NULL, `artistName` TEXT NOT NULL, `artworkUrl` TEXT,
+        `rating` INTEGER NOT NULL, `text` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL,
+        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+    )""",
+    """INSERT INTO `reviews_new` (`userId`, `albumId`, `albumName`, `artistName`, `artworkUrl`, `rating`, `text`, `updatedAt`)
+        SELECT CASE WHEN r.`userId` = 0 THEN NULL ELSE r.`userId` END, r.`albumId`, r.`albumName`,
+            r.`artistName`, r.`artworkUrl`, r.`rating`, r.`text`, r.`updatedAt`
+        FROM `reviews` r
+        WHERE r.`userId` = 0 OR EXISTS (SELECT 1 FROM `users` u WHERE u.`id` = r.`userId`)""",
+    "DROP TABLE `reviews`",
+    "ALTER TABLE `reviews_new` RENAME TO `reviews`",
+    "CREATE UNIQUE INDEX `index_reviews_userId_albumId` ON `reviews` (`userId`, `albumId`)",
+
+    """CREATE TABLE `saved_tracks_new` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `remoteId` TEXT NOT NULL,
+        `title` TEXT NOT NULL, `artist` TEXT NOT NULL, `artworkUrl` TEXT, `license` TEXT,
+        `durationMs` INTEGER, `fileName` TEXT NOT NULL, `addedAt` INTEGER NOT NULL,
+        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+    )""",
+    """INSERT INTO `saved_tracks_new` (`id`, `userId`, `remoteId`, `title`, `artist`, `artworkUrl`, `license`, `durationMs`, `fileName`, `addedAt`)
+        SELECT s.`id`, s.`userId`, s.`remoteId`, s.`title`, s.`artist`, s.`artworkUrl`, s.`license`, s.`durationMs`, s.`fileName`, s.`addedAt`
+        FROM `saved_tracks` s INNER JOIN `users` u ON u.`id` = s.`userId`""",
+    "DROP TABLE `saved_tracks`",
+    "ALTER TABLE `saved_tracks_new` RENAME TO `saved_tracks`",
+    "CREATE UNIQUE INDEX `index_saved_tracks_userId_remoteId` ON `saved_tracks` (`userId`, `remoteId`)",
+
+    """CREATE TABLE `track_reactions_new` (
+        `userId` INTEGER NOT NULL, `trackId` INTEGER NOT NULL, `isLiked` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL,
+        PRIMARY KEY(`userId`, `trackId`),
+        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+        FOREIGN KEY(`trackId`) REFERENCES `tracks`(`trackId`) ON UPDATE NO ACTION ON DELETE CASCADE
+    )""",
+    """INSERT INTO `track_reactions_new` (`userId`, `trackId`, `isLiked`, `updatedAt`)
+        SELECT r.`userId`, r.`trackId`, r.`isLiked`, r.`updatedAt` FROM `track_reactions` r
+        INNER JOIN `users` u ON u.`id` = r.`userId` INNER JOIN `tracks` t ON t.`trackId` = r.`trackId`""",
+    "DROP TABLE `track_reactions`",
+    "ALTER TABLE `track_reactions_new` RENAME TO `track_reactions`",
+    "CREATE INDEX `index_track_reactions_trackId` ON `track_reactions` (`trackId`)",
+
+    """CREATE TABLE `listen_history_new` (
+        `userId` INTEGER NOT NULL, `trackId` INTEGER NOT NULL, `playCount` INTEGER NOT NULL, `lastPlayedAt` INTEGER NOT NULL,
+        PRIMARY KEY(`userId`, `trackId`),
+        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+        FOREIGN KEY(`trackId`) REFERENCES `tracks`(`trackId`) ON UPDATE NO ACTION ON DELETE CASCADE
+    )""",
+    """INSERT INTO `listen_history_new` (`userId`, `trackId`, `playCount`, `lastPlayedAt`)
+        SELECT h.`userId`, h.`trackId`, h.`playCount`, h.`lastPlayedAt` FROM `listen_history` h
+        INNER JOIN `users` u ON u.`id` = h.`userId` INNER JOIN `tracks` t ON t.`trackId` = h.`trackId`""",
+    "DROP TABLE `listen_history`",
+    "ALTER TABLE `listen_history_new` RENAME TO `listen_history`",
+    "CREATE INDEX `index_listen_history_trackId` ON `listen_history` (`trackId`)",
+
+    """CREATE TABLE `followed_artists_new` (
+        `userId` INTEGER NOT NULL, `artistName` TEXT NOT NULL, `imageUrl` TEXT, `followedAt` INTEGER NOT NULL,
+        PRIMARY KEY(`userId`, `artistName`),
+        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+    )""",
+    """INSERT INTO `followed_artists_new` (`userId`, `artistName`, `imageUrl`, `followedAt`)
+        SELECT f.`userId`, f.`artistName`, f.`imageUrl`, f.`followedAt` FROM `followed_artists` f
+        INNER JOIN `users` u ON u.`id` = f.`userId`""",
+    "DROP TABLE `followed_artists`",
+    "ALTER TABLE `followed_artists_new` RENAME TO `followed_artists`"
+)

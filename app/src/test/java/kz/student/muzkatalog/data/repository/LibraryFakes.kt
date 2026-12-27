@@ -106,6 +106,11 @@ class FakeUserDao(private val savedTracks: FakeSavedTrackDao) : UserDao {
     override suspend fun deleteUser(userId: Long) {
         users.value = users.value.filterNot { it.id == userId }
     }
+
+    override suspend fun deleteUserWithData(userId: Long) {
+        deleteSavedTracksOf(userId)
+        deleteUser(userId)
+    }
 }
 
 class FakeJamendoApi : JamendoApi {

@@ -67,6 +67,9 @@ android {
             signingConfig = signingConfigs.getByName(if (keystoreFile.exists()) "release" else "debug")
         }
     }
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -119,6 +122,7 @@ dependencies {
     // Эмуляторда жүретін тесттер: Room DAO және WorkManager
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.work.testing)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }

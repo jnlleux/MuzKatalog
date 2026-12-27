@@ -1,178 +1,63 @@
--- «Әуен каталогы»: SQLite дерекқоры (Room, 5-нұсқа, 16 кесте).
--- Қолданба бұл кестелерді өзі құрады. Файл – көрсету және DB Browser for SQLite ішінде ашу үшін.
+-- MuzKatalog Room schema v6 mirror; no user records or credentials.
 PRAGMA foreign_keys = ON;
 
--- 1. Жергілікті аккаунт. Құпия сөздің өзі емес, тек хэші мен salt-ы сақталады.
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    passwordHash TEXT NOT NULL,
-    salt TEXT NOT NULL,
-    createdAt INTEGER NOT NULL
-);
-CREATE UNIQUE INDEX index_users_email ON users (email);
+-- tracks
+CREATE TABLE IF NOT EXISTS `tracks` (`trackId` INTEGER NOT NULL, `name` TEXT NOT NULL, `artistName` TEXT NOT NULL, `albumId` INTEGER, `albumName` TEXT, `artworkUrl` TEXT, `previewUrl` TEXT, `durationMs` INTEGER, `trackNumber` INTEGER, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`trackId`));
 
--- 2. Желіден келген трек кэші. cachedAt – қашан сақталғаны (ескісін тазалау үшін).
-CREATE TABLE tracks (
-    trackId INTEGER NOT NULL,
-    name TEXT NOT NULL,
-    artistName TEXT NOT NULL,
-    albumId INTEGER,
-    albumName TEXT,
-    artworkUrl TEXT,
-    previewUrl TEXT,
-    durationMs INTEGER,
-    trackNumber INTEGER,
-    cachedAt INTEGER NOT NULL,
-    PRIMARY KEY(trackId)
-);
+-- albums
+CREATE TABLE IF NOT EXISTS `albums` (`albumId` INTEGER NOT NULL, `name` TEXT NOT NULL, `artistName` TEXT NOT NULL, `artworkUrl` TEXT, `releaseYear` INTEGER, `genre` TEXT, `trackCount` INTEGER, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`albumId`));
 
--- 3. Альбом кэші.
-CREATE TABLE albums (
-    albumId INTEGER NOT NULL,
-    name TEXT NOT NULL,
-    artistName TEXT NOT NULL,
-    artworkUrl TEXT,
-    releaseYear INTEGER,
-    genre TEXT,
-    trackCount INTEGER,
-    cachedAt INTEGER NOT NULL,
-    PRIMARY KEY(albumId)
-);
+-- search_results
+CREATE TABLE IF NOT EXISTS `search_results` (`query` TEXT NOT NULL, `type` TEXT NOT NULL, `itemId` INTEGER NOT NULL, `position` INTEGER NOT NULL, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`query`, `type`, `itemId`));
 
--- 4. Карусельдегі орындаушы фотосы.
-CREATE TABLE artists (
-    name TEXT NOT NULL,
-    imageUrl TEXT NOT NULL,
-    position INTEGER NOT NULL,
-    PRIMARY KEY(name)
-);
+-- playlists
+CREATE TABLE IF NOT EXISTS `playlists` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER, `name` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
+CREATE INDEX IF NOT EXISTS `index_playlists_userId` ON `playlists` (`userId`);
 
--- 5. Каталогқа кіретін трек. Трек дерегі tracks кестесінде, мұнда бөлімі мен реті ғана.
-CREATE TABLE catalog_tracks (
-    trackId INTEGER NOT NULL,
-    section TEXT NOT NULL,
-    position INTEGER NOT NULL,
-    remoteId TEXT,
-    downloadUrl TEXT,
-    license TEXT,
-    PRIMARY KEY(trackId)
-);
-CREATE INDEX index_catalog_tracks_section ON catalog_tracks (section);
+-- playlist_tracks
+CREATE TABLE IF NOT EXISTS `playlist_tracks` (`playlistId` INTEGER NOT NULL, `trackId` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL, PRIMARY KEY(`playlistId`, `trackId`), FOREIGN KEY(`playlistId`) REFERENCES `playlists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`trackId`) REFERENCES `tracks`(`trackId`) ON UPDATE NO ACTION ON DELETE CASCADE );
+CREATE INDEX IF NOT EXISTS `index_playlist_tracks_trackId` ON `playlist_tracks` (`trackId`);
 
--- 6. Жүктеліп болған бөлік: каталог толтыру үзілсе, қалғанынан жалғасады.
-CREATE TABLE catalog_batches (
-    batchKey TEXT NOT NULL,
-    loadedAt INTEGER NOT NULL,
-    PRIMARY KEY(batchKey)
-);
+-- reviews
+CREATE TABLE IF NOT EXISTS `reviews` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER, `albumId` INTEGER NOT NULL, `albumName` TEXT NOT NULL, `artistName` TEXT NOT NULL, `artworkUrl` TEXT, `rating` INTEGER NOT NULL, `text` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
+CREATE UNIQUE INDEX IF NOT EXISTS `index_reviews_userId_albumId` ON `reviews` (`userId`, `albumId`);
 
--- 7. Осы аптаның танымал тректері. loadedAt бойынша күніне бір рет жаңарады.
-CREATE TABLE trending_tracks (
-    trackId INTEGER NOT NULL,
-    position INTEGER NOT NULL,
-    loadedAt INTEGER NOT NULL,
-    PRIMARY KEY(trackId)
-);
+-- users
+CREATE TABLE IF NOT EXISTS `users` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `email` TEXT NOT NULL, `passwordHash` TEXT NOT NULL, `salt` TEXT NOT NULL, `createdAt` INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS `index_users_email` ON `users` (`email`);
 
--- 8. Пайдаланушының плейлисттері.
-CREATE TABLE playlists (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    name TEXT NOT NULL,
-    createdAt INTEGER NOT NULL,
-    userId INTEGER NOT NULL DEFAULT 0
-);
-CREATE INDEX index_playlists_userId ON playlists (userId);
+-- saved_tracks
+CREATE TABLE IF NOT EXISTS `saved_tracks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `userId` INTEGER NOT NULL, `remoteId` TEXT NOT NULL, `title` TEXT NOT NULL, `artist` TEXT NOT NULL, `artworkUrl` TEXT, `license` TEXT, `durationMs` INTEGER, `fileName` TEXT NOT NULL, `addedAt` INTEGER NOT NULL, FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
+CREATE UNIQUE INDEX IF NOT EXISTS `index_saved_tracks_userId_remoteId` ON `saved_tracks` (`userId`, `remoteId`);
 
--- 9. Плейлист пен тректің байланысы (көп-көпке). Плейлист өшсе, оның жолдары да өшеді (CASCADE).
-CREATE TABLE playlist_tracks (
-    playlistId INTEGER NOT NULL,
-    trackId INTEGER NOT NULL,
-    addedAt INTEGER NOT NULL,
-    PRIMARY KEY(playlistId, trackId),
-    FOREIGN KEY(playlistId) REFERENCES playlists(id) ON UPDATE NO ACTION ON DELETE CASCADE
-);
-CREATE INDEX index_playlist_tracks_trackId ON playlist_tracks (trackId);
+-- catalog_tracks
+CREATE TABLE IF NOT EXISTS `catalog_tracks` (`trackId` INTEGER NOT NULL, `section` TEXT NOT NULL, `position` INTEGER NOT NULL, `remoteId` TEXT, `downloadUrl` TEXT, `license` TEXT, PRIMARY KEY(`trackId`));
+CREATE INDEX IF NOT EXISTS `index_catalog_tracks_section` ON `catalog_tracks` (`section`);
 
--- 10. Әр пайдаланушыдан альбомға бір рецензия. Альбом атауы мен мұқабасы осында да сақталады: кэш тазаланса да, рецензиялар экраны толық көрінеді.
-CREATE TABLE reviews (
-    userId INTEGER NOT NULL,
-    albumId INTEGER NOT NULL,
-    albumName TEXT NOT NULL,
-    artistName TEXT NOT NULL,
-    artworkUrl TEXT,
-    rating INTEGER NOT NULL,
-    text TEXT NOT NULL,
-    updatedAt INTEGER NOT NULL,
-    PRIMARY KEY(userId, albumId)
-);
+-- catalog_batches
+CREATE TABLE IF NOT EXISTS `catalog_batches` (`batchKey` TEXT NOT NULL, `loadedAt` INTEGER NOT NULL, PRIMARY KEY(`batchKey`));
 
--- 11. «Ұнады» / «Ұнамады». Бір адам бір трекке бір ғана белгі қояды.
-CREATE TABLE track_reactions (
-    userId INTEGER NOT NULL,
-    trackId INTEGER NOT NULL,
-    isLiked INTEGER NOT NULL,
-    updatedAt INTEGER NOT NULL,
-    PRIMARY KEY(userId, trackId)
-);
+-- track_reactions
+CREATE TABLE IF NOT EXISTS `track_reactions` (`userId` INTEGER NOT NULL, `trackId` INTEGER NOT NULL, `isLiked` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`userId`, `trackId`), FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`trackId`) REFERENCES `tracks`(`trackId`) ON UPDATE NO ACTION ON DELETE CASCADE );
+CREATE INDEX IF NOT EXISTS `index_track_reactions_trackId` ON `track_reactions` (`trackId`);
 
--- 12. Тыңдау тарихы: әр трек бір жол, соңғы уақыты мен қанша рет тыңдалғаны жаңарып отырады.
-CREATE TABLE listen_history (
-    userId INTEGER NOT NULL,
-    trackId INTEGER NOT NULL,
-    playCount INTEGER NOT NULL,
-    lastPlayedAt INTEGER NOT NULL,
-    PRIMARY KEY(userId, trackId)
-);
+-- listen_history
+CREATE TABLE IF NOT EXISTS `listen_history` (`userId` INTEGER NOT NULL, `trackId` INTEGER NOT NULL, `playCount` INTEGER NOT NULL, `lastPlayedAt` INTEGER NOT NULL, PRIMARY KEY(`userId`, `trackId`), FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`trackId`) REFERENCES `tracks`(`trackId`) ON UPDATE NO ACTION ON DELETE CASCADE );
+CREATE INDEX IF NOT EXISTS `index_listen_history_trackId` ON `listen_history` (`trackId`);
 
--- 13. Пайдаланушы жазылған орындаушылар.
-CREATE TABLE followed_artists (
-    userId INTEGER NOT NULL,
-    artistName TEXT NOT NULL,
-    imageUrl TEXT,
-    followedAt INTEGER NOT NULL,
-    PRIMARY KEY(userId, artistName)
-);
+-- followed_artists
+CREATE TABLE IF NOT EXISTS `followed_artists` (`userId` INTEGER NOT NULL, `artistName` TEXT NOT NULL, `imageUrl` TEXT, `followedAt` INTEGER NOT NULL, PRIMARY KEY(`userId`, `artistName`), FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE );
 
--- 14. Ән мәтіні. text бос болса: сұралған, бірақ мәтіні жоқ (қайта сұрамаймыз).
-CREATE TABLE lyrics (
-    trackId INTEGER NOT NULL,
-    text TEXT NOT NULL,
-    PRIMARY KEY(trackId)
-);
+-- lyrics
+CREATE TABLE IF NOT EXISTS `lyrics` (`trackId` INTEGER NOT NULL, `text` TEXT NOT NULL, PRIMARY KEY(`trackId`));
 
--- 15. Телефонда сақталған трек. Аудионың өзі files/music/<fileName> ішінде: үлкен файлды дерекқорға салсақ, ол баяулап, шектен асады.
-CREATE TABLE saved_tracks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    userId INTEGER NOT NULL,
-    remoteId TEXT NOT NULL,
-    title TEXT NOT NULL,
-    artist TEXT NOT NULL,
-    artworkUrl TEXT,
-    license TEXT,
-    durationMs INTEGER,
-    fileName TEXT NOT NULL,
-    addedAt INTEGER NOT NULL
-);
-CREATE UNIQUE INDEX index_saved_tracks_userId_remoteId ON saved_tracks (userId, remoteId);
+-- artists
+CREATE TABLE IF NOT EXISTS `artists` (`name` TEXT NOT NULL, `imageUrl` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`name`));
 
--- 16. Қай іздеу сөзіне қандай нәтиже келгенін есте сақтайды. Интернет болмаса, осы кесте арқылы бұрынғы нәтижені көрсетеміз.
-CREATE TABLE search_results (
-    query TEXT NOT NULL,
-    type TEXT NOT NULL,
-    itemId INTEGER NOT NULL,
-    position INTEGER NOT NULL,
-    cachedAt INTEGER NOT NULL,
-    PRIMARY KEY(query, type, itemId)
-);
--- ===== Мысал деректер =====
-INSERT INTO users (id, name, email, passwordHash, salt, createdAt) VALUES
-    (1, 'Айгерім Серікова', 'aigerim@example.com', 'd2RE5aJoQNMNdwtX0atSb2DDwSc7ky3bYBqOnVy6qKY=', 'iCp63F+SB0p3IbbjlhEoVQ==', 1797939600000),
-    (2, 'Нұрлан Ахметов', 'nurlan@example.com', 'MYUNzWNsn48eu6c56aDQUj6xokXoeUBXFdufrNXkYQM=', '2bIZrrddeElKHoggaUhf0g==', 1797943200000),
-    (3, 'Дана Қасымова', 'dana@example.com', 'k7V+pTt1Vw614E6bHCCDZHcrLvToi09T1qH3BMbLfBg=', 'B+LxOUsOqA4q3KAQ6oMY3w==', 1797946800000),
-    (4, 'Ерлан Оспанов', 'erlan@example.com', 'O3W4JQBK6tsEbprJT0ifI5u+F2ECuRbgzr1np5l/J9Y=', 'LRo1ImyOGxBBhTj4qrY1tQ==', 1797950400000),
-    (5, 'Мадина Төлеуова', 'madina@example.com', 'PVL3inncrV2ws5o3GP6wKXhQuFz9kEkch9uNHMz6bh0=', 'sZqATXz2BQoo2U3wKVE19Q==', 1797954000000);
+-- trending_tracks
+CREATE TABLE IF NOT EXISTS `trending_tracks` (`trackId` INTEGER NOT NULL, `position` INTEGER NOT NULL, `loadedAt` INTEGER NOT NULL, PRIMARY KEY(`trackId`));
+
+-- Safe catalog-only example rows. Test accounts live only in androidTest fixtures.
 INSERT INTO tracks VALUES
     (9000000000000000, 'Адай', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
     (9000000000000001, 'Сарыарқа', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
@@ -281,42 +166,15 @@ INSERT INTO catalog_tracks (trackId, section, position) VALUES
     (9000000000010009, 'TERME', 9),
     (9000000000010010, 'TERME', 10),
     (9000000000010011, 'TERME', 11);
-INSERT INTO playlists (id, userId, name, createdAt) VALUES (1, 1, 'Менің күйлерім', 1797936000000);
-INSERT INTO playlist_tracks VALUES (1, 9000000000000000, 1797936000000), (1, 9000000000000034, 1797936001000);
-INSERT INTO track_reactions VALUES (1, 9000000000000034, 1, 1797936000000);
-INSERT INTO listen_history VALUES (1, 9000000000000000, 7, 1797936000000), (1, 9000000000000034, 12, 1797936002000);
-INSERT INTO playlists (id, userId, name, createdAt) VALUES (2, 2, 'Жолға арналған', 1798022400000), (3, 3, 'Термелер', 1798026000000);
-INSERT INTO playlist_tracks VALUES (2, 9000000000000001, 1798022500000), (2, 9000000000000002, 1798022600000), (3, 9000000000010000, 1798026100000);
-INSERT INTO track_reactions VALUES (2, 9000000000000001, 1, 1798022700000), (3, 9000000000000013, 1, 1798026200000), (4, 9000000000000020, 0, 1798031000000);
-INSERT INTO listen_history VALUES (2, 9000000000000001, 9, 1798022700000), (2, 9000000000000002, 4, 1798022800000), (3, 9000000000000013, 6, 1798026200000), (4, 9000000000000020, 1, 1798031000000), (5, 9000000000000000, 3, 1798033000000);
 INSERT INTO albums VALUES (-101, 'Дала күйлері (мысал)', 'Құрманғазы', NULL, 2024, 'Күй', 9, 1797936000000), (-102, 'Арқа шертпесі (мысал)', 'Тәттімбет', NULL, 2023, 'Күй', 5, 1797936000000);
-INSERT INTO reviews VALUES (1, -101, 'Дала күйлері (мысал)', 'Құрманғазы', NULL, 5, 'Адай ерекше ұнады', 1797939600000), (2, -102, 'Арқа шертпесі (мысал)', 'Тәттімбет', NULL, 4, 'Кешке тыңдауға жақсы', 1798022900000);
 INSERT INTO artists VALUES ('Құрманғазы', '', 0), ('Дина Нұрпейісова', '', 1), ('Тәттімбет', '', 2);
-INSERT INTO followed_artists VALUES (1, 'Құрманғазы', NULL, 1797939700000), (3, 'Тәттімбет', NULL, 1798026300000);
 INSERT INTO lyrics VALUES (9000000000010000, '(терменің мәтіні осы бағанда сақталады)');
-INSERT INTO saved_tracks VALUES (1, 1, 'file:mysal', 'Менің жазбам', 'Айгерім', NULL, '', 95000, 'mysal-fail', 1797940000000);
 INSERT INTO catalog_batches VALUES ('heritage:KUI:1', 1797936000000), ('heritage:TERME:1', 1797936000000);
 INSERT INTO trending_tracks VALUES (9000000000000000, 0, 1797936000000), (9000000000000034, 1, 1797936000000);
 INSERT INTO search_results VALUES ('адай', 'TRACK', 9000000000000000, 0, 1797941000000);
 
--- ===== Қорғауда көрсетуге болатын сұраныстар =====
--- Барлық клиент: id, аты, поштасы, құпия сөзінің хэші
-SELECT id, name, email, passwordHash FROM users;
+-- Catalog-only example queries; user data queries are intentionally not included.
+SELECT trackId, name, artistName FROM tracks ORDER BY artistName, name LIMIT 20;
+SELECT section, COUNT(*) AS trackCount FROM catalog_tracks GROUP BY section ORDER BY trackCount DESC;
 
--- Базадағы барлық ән
-SELECT trackId, name, artistName FROM tracks ORDER BY artistName, name;
-
--- Әр жанрда неше ән бар
-SELECT section, COUNT(*) AS songs FROM catalog_tracks GROUP BY section ORDER BY songs DESC;
-
--- Ең көп әні бар орындаушылар
-SELECT artistName, COUNT(*) AS songs FROM tracks GROUP BY artistName ORDER BY songs DESC LIMIT 10;
-
--- Плейлист ішіндегі әндер (JOIN)
-SELECT p.name AS playlist, t.name AS song, t.artistName FROM playlists p JOIN playlist_tracks pt ON pt.playlistId = p.id JOIN tracks t ON t.trackId = pt.trackId ORDER BY pt.addedAt;
-
--- Ең көп тыңдалған әндер
-SELECT t.name, t.artistName, h.playCount FROM listen_history h JOIN tracks t ON t.trackId = h.trackId ORDER BY h.playCount DESC LIMIT 10;
-
--- Ұнаған әндер
-SELECT u.name AS user, t.name AS song FROM track_reactions r JOIN users u ON u.id = r.userId JOIN tracks t ON t.trackId = r.trackId WHERE r.isLiked = 1;
+PRAGMA user_version = 6;

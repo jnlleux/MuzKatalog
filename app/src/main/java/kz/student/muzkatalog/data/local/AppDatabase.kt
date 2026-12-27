@@ -48,7 +48,7 @@ import kz.student.muzkatalog.data.local.entity.TrendingTrackEntity
         ArtistEntity::class,
         TrendingTrackEntity::class
     ],
-    version = 5,
+    version = 6,
     // Схема app/schemas ішіне жазылады: келесі нұсқада миграция жазуға керек
     exportSchema = true
 )
@@ -72,7 +72,7 @@ abstract class AppDatabase : RoomDatabase() {
                 "muzkatalog.db"
             )
                 // fallbackToDestructiveMigration қолданбаймыз: ол пайдаланушының дерегін өшіреді
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
     }
 }
