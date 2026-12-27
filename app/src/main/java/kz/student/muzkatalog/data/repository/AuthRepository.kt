@@ -1,5 +1,6 @@
 package kz.student.muzkatalog.data.repository
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kz.student.muzkatalog.data.audio.AudioStorage
@@ -8,7 +9,6 @@ import kz.student.muzkatalog.data.auth.PasswordHasher
 import kz.student.muzkatalog.data.auth.SessionStore
 import kz.student.muzkatalog.data.auth.forCurrentUser
 import kz.student.muzkatalog.data.auth.requireUserId
-import kz.student.muzkatalog.data.local.dao.SavedTrackDao
 import kz.student.muzkatalog.data.local.dao.UserDao
 import kz.student.muzkatalog.data.local.entity.UserEntity
 import kz.student.muzkatalog.domain.model.User
@@ -59,7 +59,6 @@ interface AuthRepository {
 /** Жергілікті аккаунттар: бәрі телефондағы Room-да, интернет те, код та керек емес. */
 class LocalAuthRepository(
     private val dao: UserDao,
-    private val savedTrackDao: SavedTrackDao,
     private val storage: AudioStorage,
     private val session: SessionStore,
     private val hasher: PasswordHasher = PasswordHasher(),
@@ -115,7 +114,7 @@ class LocalAuthRepository(
     override suspend fun deleteAccount(password: String): AuthResult {
         val user = dao.findById(session.requireUserId()) ?: return AuthResult.InvalidCredentials
         if (!user.matches(password)) return AuthResult.InvalidCredentials
-        eraseLocalUser(user.id, dao, savedTrackDao, storage, session)
+        eraseLocalUser(user.id, dao, storage, session)
         return AuthResult.Success
     }
 
@@ -132,14 +131,31 @@ internal fun UserDao.observeCurrentUser(session: SessionStore): Flow<User?> =
 internal suspend fun eraseLocalUser(
     userId: Long,
     dao: UserDao,
-    savedTrackDao: SavedTrackDao,
     storage: AudioStorage,
     session: SessionStore
 ) {
-    val files = savedTrackDao.fileNames(userId)
     dao.deleteUserWithData(userId)
     session.logout()
-    files.forEach { storage.delete(it) }
+    drainPendingFileDeletions(dao, storage)
+}
+
+/** Кезек дерекқорда қалады: файлды өшіру сәтсіз болса, келесі іске қосылғанда қайта байқалады. */
+internal suspend fun drainPendingFileDeletions(
+    dao: UserDao,
+    storage: AudioStorage,
+    batchSize: Int = Int.MAX_VALUE
+) {
+    for (pending in dao.pendingFileDeletions(batchSize)) {
+        try {
+            storage.delete(pending.fileName)
+            dao.acknowledgeFileDeletion(pending.fileName)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Файл/кезек келесі қолданба іске қосылғанша сақталады; атын логқа жазбаймыз.
+            // Қате кезінде кезек жолын қалдырамыз; қолданба келесі ашылғанда қайта байқайды.
+        }
+    }
 }
 
 /** " Aigerim@Mail.kz " мен "aigerim@mail.kz" – бір аккаунт. */

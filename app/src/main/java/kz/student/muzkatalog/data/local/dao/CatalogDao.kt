@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import kz.student.muzkatalog.data.local.entity.ArtistCover
 import kz.student.muzkatalog.data.local.entity.ArtistEntity
@@ -47,7 +48,7 @@ interface CatalogDao {
     @Query("SELECT * FROM tracks WHERE trackId = :trackId")
     suspend fun findTrack(trackId: Long): TrackEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertTracks(tracks: List<TrackEntity>)
 
     /** Трек бірнеше жанрға кірсе, бірінші жанрында қалады. */

@@ -1,10 +1,30 @@
 package kz.student.muzkatalog.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /** «Ұнады» / «Ұнамады». Бір адам бір трекке бір ғана белгі қояды. */
-@Entity(tableName = "track_reactions", primaryKeys = ["userId", "trackId"])
+@Entity(
+    tableName = "track_reactions",
+    primaryKeys = ["userId", "trackId"],
+    indices = [Index("trackId")],
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = TrackEntity::class,
+            parentColumns = ["trackId"],
+            childColumns = ["trackId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class TrackReactionEntity(
     val userId: Long,
     val trackId: Long,
@@ -13,7 +33,25 @@ data class TrackReactionEntity(
 )
 
 /** Тыңдау тарихы: әр трек бір жол, соңғы уақыты мен қанша рет тыңдалғаны жаңарып отырады. */
-@Entity(tableName = "listen_history", primaryKeys = ["userId", "trackId"])
+@Entity(
+    tableName = "listen_history",
+    primaryKeys = ["userId", "trackId"],
+    indices = [Index("trackId")],
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = TrackEntity::class,
+            parentColumns = ["trackId"],
+            childColumns = ["trackId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class ListenHistoryEntity(
     val userId: Long,
     val trackId: Long,
@@ -22,7 +60,18 @@ data class ListenHistoryEntity(
 )
 
 /** Пайдаланушы жазылған орындаушылар. */
-@Entity(tableName = "followed_artists", primaryKeys = ["userId", "artistName"])
+@Entity(
+    tableName = "followed_artists",
+    primaryKeys = ["userId", "artistName"],
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class FollowedArtistEntity(
     val userId: Long,
     val artistName: String,

@@ -51,8 +51,11 @@ data class SearchResultEntity(
     val cachedAt: Long
 )
 
-/** Жергілікті аккаунт. Құпия сөздің өзі емес, тек хэші мен salt-ы сақталады. */
-@Entity(tableName = "users", indices = [Index(value = ["email"], unique = true)])
+/** Жергілікті аккаунт және Supabase Auth пайдаланушысына қауіпсіз сәйкестік. */
+@Entity(
+    tableName = "users",
+    indices = [Index(value = ["email"], unique = true), Index(value = ["remoteUserId"], unique = true)]
+)
 data class UserEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -60,14 +63,27 @@ data class UserEntity(
     val email: String,
     val passwordHash: String,
     val salt: String,
-    val createdAt: Long
+    val createdAt: Long,
+    /** Supabase auth.users.id UUID; жергілікті аккаунтта null. */
+    val remoteUserId: String? = null
 )
 
 /**
  * Телефонда сақталған трек. Аудионың өзі files/music/<fileName> ішінде:
  * үлкен файлды дерекқорға салсақ, ол баяулап, шектен асады.
  */
-@Entity(tableName = "saved_tracks", indices = [Index(value = ["userId", "remoteId"], unique = true)])
+@Entity(
+    tableName = "saved_tracks",
+    indices = [Index(value = ["userId", "remoteId"], unique = true), Index(value = ["userId", "addedAt"])],
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class SavedTrackEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val userId: Long,
@@ -79,6 +95,13 @@ data class SavedTrackEntity(
     val durationMs: Long?,
     val fileName: String,
     val addedAt: Long
+)
+
+/** Аккаунт өшірілгеннен кейін файл жүйесінде қалуы мүмкін аудио/мұқабаларды тазалау кезегі. */
+@Entity(tableName = "pending_file_deletions")
+data class PendingFileDeletionEntity(
+    @PrimaryKey val fileName: String,
+    val enqueuedAt: Long
 )
 
 /** Каталогқа кіретін трек. Трек дерегі tracks кестесінде, мұнда бөлімі мен реті ғана. */
@@ -101,10 +124,22 @@ data class CatalogBatchEntity(
     val loadedAt: Long
 )
 
-@Entity(tableName = "playlists", indices = [Index("userId")])
+@Entity(
+    tableName = "playlists",
+    indices = [Index("userId")],
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val userId: Long,
+    /** null тек аккаунттары енгізілгенге дейінгі ескі иесіз дерекке қолданылады. */
+    val userId: Long?,
     val name: String,
     val createdAt: Long
 )
@@ -122,6 +157,12 @@ data class PlaylistEntity(
             parentColumns = ["id"],
             childColumns = ["playlistId"],
             onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = TrackEntity::class,
+            parentColumns = ["trackId"],
+            childColumns = ["trackId"],
+            onDelete = ForeignKey.CASCADE
         )
     ],
     indices = [Index("trackId")]
@@ -136,9 +177,22 @@ data class PlaylistTrackEntity(
  * Әр пайдаланушыдан альбомға бір рецензия. Альбом атауы мен мұқабасы осында да сақталады:
  * кэш тазаланса да, рецензиялар экраны толық көрінеді.
  */
-@Entity(tableName = "reviews", primaryKeys = ["userId", "albumId"])
+@Entity(
+    tableName = "reviews",
+    indices = [Index(value = ["userId", "albumId"], unique = true)],
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class ReviewEntity(
-    val userId: Long,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** null тек аккаунттары енгізілгенге дейінгі ескі иесіз дерекке қолданылады. */
+    val userId: Long?,
     val albumId: Long,
     val albumName: String,
     val artistName: String,

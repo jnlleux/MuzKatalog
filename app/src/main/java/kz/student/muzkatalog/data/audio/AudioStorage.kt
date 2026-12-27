@@ -51,8 +51,10 @@ class DeviceAudioStorage(context: Context, private val client: OkHttpClient) : A
 
     override suspend fun delete(fileName: String) {
         withContext(Dispatchers.IO) {
-            File(dir, fileName).delete()
-            coverFile(fileName).delete()
+            val audio = File(dir, fileName)
+            val cover = coverFile(fileName)
+            if (audio.exists() && !audio.delete()) throw IOException("Аудио файлды өшіру мүмкін болмады")
+            if (cover.exists() && !cover.delete()) throw IOException("Мұқабаны өшіру мүмкін болмады")
         }
     }
 

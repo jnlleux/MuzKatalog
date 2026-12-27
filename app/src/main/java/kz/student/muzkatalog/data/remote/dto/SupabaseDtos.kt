@@ -28,7 +28,10 @@ data class NewPasswordDto(@SerializedName("password") val password: String)
 
 data class UserMetadataDto(@SerializedName("name") val name: String?)
 
-data class RemoteUserDto(@SerializedName("user_metadata") val metadata: UserMetadataDto?)
+data class RemoteUserDto(
+    @SerializedName("id") val id: String? = null,
+    @SerializedName("user_metadata") val metadata: UserMetadataDto? = null
+)
 
 /**
  * Кіргенде accessToken мен user келеді. Тіркелгенде token жоқ (алдымен код керек),

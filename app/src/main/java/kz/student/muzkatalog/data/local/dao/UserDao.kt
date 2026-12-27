@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import kz.student.muzkatalog.data.local.entity.UserEntity
+import kz.student.muzkatalog.data.local.entity.PendingFileDeletionEntity
 
 @Dao
 interface UserDao {
@@ -17,6 +18,17 @@ interface UserDao {
 
     @Query("SELECT * FROM users WHERE email = :email")
     suspend fun findByEmail(email: String): UserEntity?
+
+    @Query("SELECT * FROM users WHERE remoteUserId = :remoteUserId")
+    suspend fun findByRemoteUserId(remoteUserId: String): UserEntity?
+
+    /** Server UUID тұрақты қалады; Room id әр телефонда бөлек болуы мүмкін. */
+    @Query(
+        """UPDATE users SET email = :email, name = :name, remoteUserId = :remoteUserId,
+           passwordHash = '', salt = ''
+           WHERE id = :userId AND (remoteUserId IS NULL OR remoteUserId = :remoteUserId)"""
+    )
+    suspend fun linkRemoteIdentity(userId: Long, email: String, name: String, remoteUserId: String): Int
 
     @Query("SELECT * FROM users WHERE id = :userId")
     suspend fun findById(userId: Long): UserEntity?
@@ -30,15 +42,15 @@ interface UserDao {
     @Query("UPDATE users SET passwordHash = :hash, salt = :salt WHERE id = :userId")
     suspend fun updatePassword(userId: Long, hash: String, salt: String)
 
-    @Query("UPDATE playlists SET userId = :userId WHERE userId = 0")
+    @Query("UPDATE playlists SET userId = :userId WHERE userId IS NULL OR userId = 0")
     suspend fun claimPlaylists(userId: Long)
 
-    @Query("UPDATE reviews SET userId = :userId WHERE userId = 0")
+    @Query("UPDATE reviews SET userId = :userId WHERE userId IS NULL OR userId = 0")
     suspend fun claimReviews(userId: Long)
 
     /**
-     * Аккаунт жасайды. Авторизация жоқ кездегі (1-нұсқа) плейлисттер мен рецензиялар
-     * «иесіз» (userId = 0) тұр: олар бірінші тіркелген адамға беріледі.
+     * Аккаунт жасайды. Авторизация жоқ кездегі ескі плейлисттер мен рецензиялар
+     * иесіз күйде сақталып, бірінші тіркелген адамға бір транзакцияда беріледі.
      */
     @Transaction
     suspend fun register(user: UserEntity): Long {
@@ -71,15 +83,28 @@ interface UserDao {
     @Query("DELETE FROM users WHERE id = :userId")
     suspend fun deleteUser(userId: Long)
 
+    /** Аккаунттан басқа иесі жоқ аудио файлдарын тұрақты кезекке тіркейміз. */
+    @Query(
+        """INSERT OR IGNORE INTO pending_file_deletions (fileName, enqueuedAt)
+           SELECT DISTINCT s.fileName, :time FROM saved_tracks s
+           WHERE s.userId = :userId AND NOT EXISTS (
+               SELECT 1 FROM saved_tracks other
+               WHERE other.fileName = s.fileName AND other.userId != :userId
+           )"""
+    )
+    suspend fun enqueueOrphanedFiles(userId: Long, time: Long)
+
+    @Query("SELECT * FROM pending_file_deletions ORDER BY enqueuedAt LIMIT :limit")
+    suspend fun pendingFileDeletions(limit: Int = 100): List<PendingFileDeletionEntity>
+
+    @Query("DELETE FROM pending_file_deletions WHERE fileName = :fileName")
+    suspend fun acknowledgeFileDeletion(fileName: String)
+
     /** Аккаунт пен оның барлық дерегі бірге өшеді: не бәрі, не ештеңе. */
     @Transaction
-    suspend fun deleteUserWithData(userId: Long) {
-        deletePlaylistsOf(userId) // playlist_tracks CASCADE арқылы өшеді
-        deleteReviewsOf(userId)
-        deleteSavedTracksOf(userId)
-        deleteReactionsOf(userId)
-        deleteHistoryOf(userId)
-        deleteFollowedOf(userId)
+    suspend fun deleteUserWithData(userId: Long, time: Long = System.currentTimeMillis()) {
+        // Барлық userId FK-і ON DELETE CASCADE: бір DELETE толық тазалайды.
+        enqueueOrphanedFiles(userId, time)
         deleteUser(userId)
     }
 }
