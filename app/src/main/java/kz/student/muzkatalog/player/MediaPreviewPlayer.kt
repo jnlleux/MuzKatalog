@@ -171,6 +171,7 @@ class MediaPreviewPlayer(
                 .build()
         )
         player.setOnPreparedListener {
+            if (it !== mediaPlayer) return@setOnPreparedListener
             prepareTimeout?.cancel()
             it.start()
             applySpeed()
@@ -178,6 +179,14 @@ class MediaPreviewPlayer(
             startTicker()
         }
         player.setOnCompletionListener {
+            if (it !== mediaPlayer || !_state.value.isPlaying) return@setOnCompletionListener
+            if (settings.value.repeatOne) {
+                position.reset()
+                it.start()
+                _state.update { s -> s.copy(positionMs = 0L) }
+                startTicker()
+                return@setOnCompletionListener
+            }
             stopTicker()
             _state.update { s -> s.copy(isPlaying = false, positionMs = s.durationMs) }
             if (settings.value.autoplay) next()
@@ -189,7 +198,8 @@ class MediaPreviewPlayer(
             }
             false
         }
-        player.setOnErrorListener { _, _, _ ->
+        player.setOnErrorListener { failed, _, _ ->
+            if (failed !== mediaPlayer) return@setOnErrorListener true
             showError()
             true // қатені өзіміз өңдедік
         }

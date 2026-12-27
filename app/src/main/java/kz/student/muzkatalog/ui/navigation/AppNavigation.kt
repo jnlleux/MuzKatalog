@@ -403,7 +403,14 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
             speed = playerSettings.speed,
             bounds = slots[if (isPlayerOpen) VideoPlace.PLAYER else VideoPlace.MINI],
             isMinimized = isVideoMinimized && !isPlayerOpen,
-            onEnded = { if (playerSettings.autoplay) playerViewModel.next() }
+            onEnded = {
+                if (rawState.isVideo) {
+                    if (playerSettings.repeatOne) {
+                        videoViewModel.seekTo(0L)
+                        videoViewModel.controller.play()
+                    } else if (playerSettings.autoplay) playerViewModel.next()
+                }
+            }
         )
     }
 }

@@ -114,6 +114,8 @@ class PlayerActionsViewModel(
         viewModelScope.launch { userMusic.saveLyrics(track.id, text) }
     }
 
+    fun toggleRepeat() = settingsStore.update(settings.value.copy(repeatOne = !settings.value.repeatOne))
+
     fun toggleAutoplay() = settingsStore.update(settings.value.copy(autoplay = !settings.value.autoplay))
 
     fun turnOffYoutube() = settingsStore.update(settings.value.copy(usesYoutube = false))

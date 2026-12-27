@@ -16,6 +16,7 @@ class PrefsPlayerSettingsStore(context: Context) : PlayerSettingsStore {
     private val _settings = MutableStateFlow(
         // Жылдамдық әдейі сақталмайды: байқаусызда басылса, келесі ашқанда 1x-тен басталады
         PlayerSettings(
+            repeatOne = prefs.getBoolean(KEY_REPEAT, false),
             autoplay = prefs.getBoolean(KEY_AUTOPLAY, true),
             usesYoutube = prefs.getBoolean(KEY_YOUTUBE, true)
         )
@@ -24,6 +25,7 @@ class PrefsPlayerSettingsStore(context: Context) : PlayerSettingsStore {
 
     override fun update(settings: PlayerSettings) {
         prefs.edit()
+            .putBoolean(KEY_REPEAT, settings.repeatOne)
             .putBoolean(KEY_AUTOPLAY, settings.autoplay)
             .putBoolean(KEY_YOUTUBE, settings.usesYoutube)
             .apply()
@@ -31,6 +33,7 @@ class PrefsPlayerSettingsStore(context: Context) : PlayerSettingsStore {
     }
 
     private companion object {
+        const val KEY_REPEAT = "repeat_one"
         const val KEY_AUTOPLAY = "autoplay"
         const val KEY_YOUTUBE = "uses_youtube"
     }

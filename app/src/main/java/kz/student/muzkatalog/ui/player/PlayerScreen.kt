@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Forward5
+import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Replay5
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.ThumbDown
@@ -168,6 +169,7 @@ fun PlayerRoute(
             if (reaction == Reaction.DISLIKE && actions.reaction != Reaction.DISLIKE) onNext()
             viewModel.toggleReaction(reaction)
         },
+        onToggleRepeat = viewModel::toggleRepeat,
         onToggleAutoplay = viewModel::toggleAutoplay,
         onSpeed = viewModel::setSpeed,
         onToggleLyrics = { showsLyrics = !showsLyrics },
@@ -225,6 +227,7 @@ fun PlayerRoute(
 /** Плеер беті: фоны басты беттікіндей, жоғарыда айналатын табақ, астында басқару мен кезек. */
 @Composable
 fun PlayerScreen(
+    onToggleRepeat: () -> Unit,
     state: PlayerState,
     waveMode: WaveMode?,
     actions: PlayerActions,
@@ -336,7 +339,13 @@ fun PlayerScreen(
                                 }
                             }
                             if (state.isVideo && state.hasError) FailedNote(muted, onRetry, onOpenYoutube)
-                            SeekBar(state, ink, muted, onSeek)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.weight(1f)) { SeekBar(state, ink, muted, onSeek) }
+                                IconToggleButton(settings.repeatOne, { onToggleRepeat() }) {
+                                    Icon(Icons.Filled.RepeatOne, stringResource(R.string.player_repeat_one),
+                                        tint = if (settings.repeatOne) MaterialTheme.colorScheme.primary else muted)
+                                }
+                            }
                             Controls(state, onPrevious, onTogglePause, onNext, onSeek, isCompact)
                             Spacer(Modifier.height(Spacing.s))
                             PlayerActionBar(
