@@ -129,7 +129,7 @@ class AppContainer(context: Context) {
         .stateIn(appScope, SharingStarted.Eagerly, emptyList())
 
     /** Сол әннің өз mp3 файлы болса, 30 секундтық үзіндінің орнына сол толық ойнайды. */
-    val previewPlayer: PreviewPlayer = MediaPreviewPlayer(appScope, playerSettings.settings, playsFull) { track ->
+    val previewPlayer: PreviewPlayer = MediaPreviewPlayer(context, appScope, playerSettings.settings, playsFull) { track ->
         val saved = savedTracks.value
         (saved.firstOrNull { it.id == track.id } ?: saved.takeIf { !track.isFullTrack }?.firstOrNull { it.isSameSong(track) })?.previewUrl
     }

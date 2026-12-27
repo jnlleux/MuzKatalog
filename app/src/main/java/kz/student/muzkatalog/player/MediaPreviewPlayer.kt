@@ -33,6 +33,7 @@ private const val PREPARE_TIMEOUT_MS = 10_000L
  * scope – Dispatchers.Main: MediaPlayer-дің callback-тері де main ағынында келеді.
  */
 class MediaPreviewPlayer(
+    context: android.content.Context,
     private val scope: CoroutineScope,
     private val settings: StateFlow<PlayerSettings>,
     /** true – iTunes әндері 30 секундтық үзіндімен емес, YouTube-тан толық ойнайды. */
@@ -44,6 +45,9 @@ class MediaPreviewPlayer(
     private val _state = MutableStateFlow(PlayerState())
     override val state: StateFlow<PlayerState> = _state.asStateFlow()
 
+    private val focus = PlaybackFocus(context) {
+        if (_state.value.isPlaying && mediaPlayer != null) togglePause()
+    }
     private var mediaPlayer: MediaPlayer? = null
     private var appliedSpeed = NORMAL_SPEED
     private var ticker: Job? = null
@@ -171,6 +175,10 @@ class MediaPreviewPlayer(
         player.setOnPreparedListener {
             if (it !== mediaPlayer) return@setOnPreparedListener
             prepareTimeout?.cancel()
+            if (!focus.acquire()) {
+                _state.update { s -> s.copy(isLoading = false, durationMs = it.duration.toLong()) }
+                return@setOnPreparedListener
+            }
             it.start()
             applySpeed()
             _state.update { s -> s.copy(isLoading = false, isPlaying = true, durationMs = it.duration.toLong()) }
@@ -186,6 +194,7 @@ class MediaPreviewPlayer(
                 return@setOnCompletionListener
             }
             stopTicker()
+            focus.release()
             _state.update { s -> s.copy(isPlaying = false, positionMs = s.durationMs) }
             if (settings.value.autoplay) next()
         }
@@ -222,9 +231,11 @@ class MediaPreviewPlayer(
         if (current.isLoading || current.hasError) return
         if (current.isPlaying) {
             player.pause()
+            focus.release()
             stopTicker()
             _state.update { it.copy(isPlaying = false) }
         } else {
+            if (!focus.acquire()) return
             // Превью соңына жетсе, басынан бастаймыз
             if (current.positionMs >= current.durationMs) {
                 player.seekTo(0)
@@ -272,6 +283,7 @@ class MediaPreviewPlayer(
 
     /** MediaPlayer жадты және аудио ресурсты ұстайды, сондықтан міндетті түрде босатамыз. */
     private fun release() {
+        focus.release()
         stopTicker()
         prepareTimeout?.cancel()
         prepareTimeout = null
