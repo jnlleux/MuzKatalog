@@ -353,4 +353,5 @@
     <string name="stats_empty_title">Әзірге статистика жоқ</string>
     <string name="stats_empty_body">Бірнеше ән тыңдаңыз, нәтижесі осында шығады</string>
     <string name="player_back_five">5 секунд артқа</string>
+    <string name="player_forward_five">5 секунд алға</string>
 </resources>

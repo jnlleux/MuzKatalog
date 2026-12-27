@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.Forward5
 import androidx.compose.material.icons.filled.Replay5
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.ThumbDown
@@ -551,6 +552,12 @@ private fun Controls(
             Icon(Icons.Filled.Replay5, stringResource(R.string.player_back_five))
         }
         if (!compact) PlayButton(state, onTogglePause)
+        IconButton(
+            onClick = { onSeek((state.positionMs + 5_000L).coerceAtMost(state.durationMs)) },
+            enabled = canSeek && state.positionMs < state.durationMs
+        ) {
+            Icon(Icons.Filled.Forward5, stringResource(R.string.player_forward_five))
+        }
         if (!compact) IconButton(onClick = onNext, enabled = state.hasNext, modifier = Modifier.size(Spacing.avatar)) {
             Icon(
                 Icons.Filled.SkipNext,
