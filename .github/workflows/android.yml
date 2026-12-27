@@ -28,7 +28,7 @@ jobs:
           java-version: "21"
       - uses: android-actions/setup-android@v4
       - name: Install Android 37 SDK
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
       - uses: gradle/actions/setup-gradle@v6
       - name: Run unit tests and build app
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
@@ -45,7 +45,7 @@ jobs:
           java-version: "21"
       - uses: android-actions/setup-android@v4
       - name: Install Android 37 SDK
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
       - uses: gradle/actions/setup-gradle@v6
       - name: Run emulator tests
         uses: reactivecircus/android-emulator-runner@v2.38.0
