@@ -212,3 +212,12 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         )
     }
 }
+
+/** Supabase UUID-і жергілікті Room id-ден бөлек, тұрақты сәйкестік ретінде сақталады. */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `users` ADD COLUMN `remoteUserId` TEXT")
+        db.execSQL("CREATE UNIQUE INDEX `index_users_remoteUserId` ON `users` (`remoteUserId`)")
+        db.execSQL("CREATE INDEX `index_saved_tracks_userId_addedAt` ON `saved_tracks` (`userId`, `addedAt`)")
+    }
+}

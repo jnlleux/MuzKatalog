@@ -90,7 +90,7 @@ WorkManager ──▶ CatalogFillWorker: каталогты толтырады (
 Бапталмаса да қолданба істейді, бірақ аккаунт тек осы телефонда болады және код келмейді. Баптау (шамамен бір рет қана):
 
 1. https://supabase.com сайтында тегін жоба ашыңыз.
-2. **SQL Editor**: `supabase/setup.sql` мазмұнын қойып, Run басыңыз (аккаунтты өшіру үшін керек).
+2. **SQL Editor**: алдымен `supabase/migrations/20261225120000_user_library.sql`, содан кейін `supabase/setup.sql` мазмұнын қойып, Run басыңыз. Біріншісі кітапхана кестелерін, шектеулер мен RLS жасайды; екіншісі аккаунтты қауіпсіз өшіру функциясын қосады.
 3. **Хат жіберетін пошта (міндетті).** Supabase-тің өз поштасы тек жоба командасының мүшелеріне, сағатына 2 хат жібереді. Сондықтан Authentication → Emails → SMTP Settings бөлімінде Custom SMTP қосыңыз. Gmail үшін: Host `smtp.gmail.com`, Port `587`, Username мен Sender – жобаға арналған Gmail, Password – Google аккаунтындағы **App password** (алдымен 2 қадамдық растауды қосу керек). Негізгі поштаңызды емес, бөлек Gmail ашқан дұрыс.
 4. Authentication → Emails → Templates → **Confirm signup**: тақырыбына «Растау коды», мәтініне `supabase/confirm-signup.html` мазмұнын қойыңыз. Ішіндегі `{{ .Token }}` – сол код.
 5. Authentication → Sign In / Providers → Email: **Confirm email** қосулы болсын.
@@ -103,11 +103,11 @@ WorkManager ──▶ CatalogFillWorker: каталогты толтырады (
 7. Қайта жинап, өз поштаңызбен тіркеліп көріңіз.
 
 Хат келмесе: «Спам» бумасын, содан кейін Supabase → Logs → Auth бөлімін қараңыз. «Email address not authorized» деген қате 3-қадам жасалмағанын білдіреді.
-Тегін жоба ұзақ қолданылмаса, тоқтап қалуы мүмкін: қорғаудың алдында Supabase-ке кіріп тексеріңіз.
+Тегін жоба ұзақ қолданылмаса, тоқтап қалуы мүмкін: қорғаудың алдында Supabase-ке кіріп тексеріңіз. Қазіргі Android нұсқасы әлі Room-нан Supabase кітапхана кестелеріне синхрондамайды; схема серверге арналған база дайындық ретінде бар.
 
 ## Деректер базасы (SQL)
 
-Room арқылы SQLite, 16 кесте, схема нұсқасы — 6. Бүкіл кесте мен байланыстардың ER диаграммасы: `database/ERD.md`; SQL схемасы мен қауіпсіз каталог мысалдары: `database/database.sql`. Компьютерде ашып көру үшін `database/muzkatalog.db` файлын DB Browser for SQLite-та ашуға болады. Тест аккаунттары бұл файлға кірмейді: олар тек `app/src/androidTest` ішіндегі fixture-де жасалады.
+Room арқылы SQLite, 17 кесте, схема нұсқасы — 8. Бүкіл кесте мен байланыстардың ER диаграммасы: `database/ERD.md`; Room схемасының JSON нұсқалары: `app/schemas/`. Серверлік Supabase кестелері мен RLS саясаты `supabase/migrations/20261225120000_user_library.sql` ішінде. Компьютерде ашып көру үшін `database/muzkatalog.db` файлын DB Browser for SQLite-та ашуға болады. Тест аккаунттары бұл файлға кірмейді: олар тек `app/src/androidTest` ішіндегі fixture-де жасалады.
 
 **Қолданбаның өз базасын көрсету:** Android Studio → View → Tool Windows → **App Inspection** → Database Inspector → `kz.student.muzkatalog`. Кестені екі рет басса, жолдары шығады; «Open New Query Tab» ішінде SQL жазуға болады.
 

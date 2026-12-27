@@ -19,6 +19,17 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE email = :email")
     suspend fun findByEmail(email: String): UserEntity?
 
+    @Query("SELECT * FROM users WHERE remoteUserId = :remoteUserId")
+    suspend fun findByRemoteUserId(remoteUserId: String): UserEntity?
+
+    /** Server UUID тұрақты қалады; Room id әр телефонда бөлек болуы мүмкін. */
+    @Query(
+        """UPDATE users SET email = :email, name = :name, remoteUserId = :remoteUserId,
+           passwordHash = '', salt = ''
+           WHERE id = :userId AND (remoteUserId IS NULL OR remoteUserId = :remoteUserId)"""
+    )
+    suspend fun linkRemoteIdentity(userId: Long, email: String, name: String, remoteUserId: String): Int
+
     @Query("SELECT * FROM users WHERE id = :userId")
     suspend fun findById(userId: Long): UserEntity?
 

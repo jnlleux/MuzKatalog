@@ -1,4 +1,5 @@
--- Supabase Dashboard → SQL Editor ішінде бір рет іске қосыңыз.
+-- Алдымен migrations ішіндегі user library схемасын іске қосыңыз.
+-- Содан кейін Supabase Dashboard → SQL Editor ішінде осы файлды іске қосыңыз.
 -- Кірген адам тек өз аккаунтын өшіре алады (auth.uid() – сұраныс жіберушінің id-і).
 create or replace function public.delete_my_account()
 returns void

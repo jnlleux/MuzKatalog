@@ -145,15 +145,43 @@ class CloudAuthRepository(
 
     /** Серверде расталған поштаға телефондағы жолды сәйкестендіреді: деректің бәрі сол id-ге байланған. */
     private suspend fun openSession(email: String, reply: AuthReplyDto): AuthResult {
-        val id = dao.findByEmail(email)?.id ?: dao.register(
-            UserEntity(
-                name = reply.user?.metadata?.name?.takeIf { it.isNotBlank() } ?: email.substringBefore('@'),
-                email = email,
-                passwordHash = "", // құпия сөзді сервер тексереді
-                salt = "",
-                createdAt = now()
+        val remoteUserId = reply.user?.id?.takeIf { it.isNotBlank() }
+            ?: return AuthResult.Failed(AppError.Unknown)
+        val remoteName = reply.user.metadata?.name?.trim()?.takeIf { it.isNotEmpty() }
+        val existingRemote = dao.findByRemoteUserId(remoteUserId)
+        val sameEmail = dao.findByEmail(email)
+        if (existingRemote != null && sameEmail != null && sameEmail.id != existingRemote.id) {
+            // Email-ды басқа remote identity иеленіп тұрса, оның жергілікті кітапханасын қоспаймыз.
+            return AuthResult.Failed(AppError.Unknown)
+        }
+
+        val id = when {
+            existingRemote != null -> {
+                dao.linkRemoteIdentity(
+                    existingRemote.id, email, remoteName ?: existingRemote.name, remoteUserId
+                )
+                existingRemote.id
+            }
+            sameEmail != null -> {
+                if (sameEmail.remoteUserId != null) return AuthResult.Failed(AppError.Unknown)
+                val linked = dao.linkRemoteIdentity(
+                    sameEmail.id, email, remoteName ?: sameEmail.name, remoteUserId
+                )
+                if (linked != 1) return AuthResult.Failed(AppError.Unknown)
+                sameEmail.id
+            }
+            else -> dao.register(
+                UserEntity(
+                    name = remoteName ?: email.substringBefore('@'),
+                    email = email,
+                    passwordHash = "", // құпия сөзді сервер тексереді
+                    salt = "",
+                    createdAt = now(),
+                    remoteUserId = remoteUserId
+                )
             )
-        )
+        }
+        if (id == -1L) return AuthResult.Failed(AppError.Unknown)
         pending = null
         session.login(id)
         return AuthResult.Success

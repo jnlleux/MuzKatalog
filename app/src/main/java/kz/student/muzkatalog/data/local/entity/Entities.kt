@@ -51,8 +51,11 @@ data class SearchResultEntity(
     val cachedAt: Long
 )
 
-/** Жергілікті аккаунт. Құпия сөздің өзі емес, тек хэші мен salt-ы сақталады. */
-@Entity(tableName = "users", indices = [Index(value = ["email"], unique = true)])
+/** Жергілікті аккаунт және Supabase Auth пайдаланушысына қауіпсіз сәйкестік. */
+@Entity(
+    tableName = "users",
+    indices = [Index(value = ["email"], unique = true), Index(value = ["remoteUserId"], unique = true)]
+)
 data class UserEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -60,7 +63,9 @@ data class UserEntity(
     val email: String,
     val passwordHash: String,
     val salt: String,
-    val createdAt: Long
+    val createdAt: Long,
+    /** Supabase auth.users.id UUID; жергілікті аккаунтта null. */
+    val remoteUserId: String? = null
 )
 
 /**
@@ -69,7 +74,7 @@ data class UserEntity(
  */
 @Entity(
     tableName = "saved_tracks",
-    indices = [Index(value = ["userId", "remoteId"], unique = true)],
+    indices = [Index(value = ["userId", "remoteId"], unique = true), Index(value = ["userId", "addedAt"])],
     foreignKeys = [
         ForeignKey(
             entity = UserEntity::class,

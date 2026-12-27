@@ -50,7 +50,8 @@ class MigrationTest {
                 MIGRATION_3_4,
                 MIGRATION_4_5,
                 MIGRATION_5_6,
-                MIGRATION_6_7
+                MIGRATION_6_7,
+                MIGRATION_7_8
             )
             .build()
         try {
@@ -80,12 +81,13 @@ class MigrationTest {
             db.execSQL("INSERT INTO followed_artists (userId, artistName, imageUrl, followedAt) VALUES (7, 'Орындаушы', NULL, 1), (99, 'Ескі орындаушы', NULL, 2)")
         }
 
-        helper.runMigrationsAndValidate(name, 7, true, MIGRATION_5_6, MIGRATION_6_7).close()
+        helper.runMigrationsAndValidate(name, 8, true, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).close()
         val db = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
         try {
             assertEquals("Менің плейлистім", db.playlistDao().observePlaylists(7L).first().single().name)
             assertEquals("Сақталды", db.reviewDao().observeReview(7L, 10L).first()?.text)
             assertEquals("valid-file", db.savedTrackDao().observeAll(7L).first().single().fileName)
+            assertNull(db.userDao().findById(7L)?.remoteUserId)
             assertEquals(listOf(101L), db.userMusicDao().observeHistory(7L).first().map { it.trackId })
             assertEquals(listOf("Орындаушы"), db.userMusicDao().observeFollowed(7L).first().map { it.artistName })
 

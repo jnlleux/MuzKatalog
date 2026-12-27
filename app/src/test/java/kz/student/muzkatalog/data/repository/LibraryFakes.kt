@@ -80,12 +80,20 @@ class FakeUserDao(private val savedTracks: FakeSavedTrackDao) : UserDao {
     }
 
     override suspend fun findByEmail(email: String) = users.value.find { it.email == email }
+    override suspend fun findByRemoteUserId(remoteUserId: String) = users.value.find { it.remoteUserId == remoteUserId }
     override suspend fun findById(userId: Long) = users.value.find { it.id == userId }
     override fun observeById(userId: Long) = users.map { list -> list.find { it.id == userId } }
 
     override suspend fun updateName(userId: Long, name: String) = update(userId) { it.copy(name = name) }
     override suspend fun updatePassword(userId: Long, hash: String, salt: String) =
         update(userId) { it.copy(passwordHash = hash, salt = salt) }
+
+    override suspend fun linkRemoteIdentity(userId: Long, email: String, name: String, remoteUserId: String): Int {
+        if (users.value.any { it.id != userId && (it.email == email || it.remoteUserId == remoteUserId) }) return 0
+        if (users.value.none { it.id == userId && (it.remoteUserId == null || it.remoteUserId == remoteUserId) }) return 0
+        update(userId) { it.copy(email = email, name = name, remoteUserId = remoteUserId, passwordHash = "", salt = "") }
+        return 1
+    }
 
     private fun update(userId: Long, change: (UserEntity) -> UserEntity) {
         users.value = users.value.map { if (it.id == userId) change(it) else it }

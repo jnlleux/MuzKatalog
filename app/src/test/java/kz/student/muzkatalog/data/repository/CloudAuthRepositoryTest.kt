@@ -12,6 +12,7 @@ import kz.student.muzkatalog.data.remote.dto.ResendDto
 import kz.student.muzkatalog.data.remote.dto.SignUpDto
 import kz.student.muzkatalog.data.remote.dto.UserMetadataDto
 import kz.student.muzkatalog.data.remote.dto.VerifyCodeDto
+import kz.student.muzkatalog.data.local.entity.UserEntity
 import kz.student.muzkatalog.testutil.FakeSessionStore
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -28,6 +29,7 @@ class CloudAuthRepositoryTest {
     private class FakeSupabase : SupabaseApi {
         var password: String? = null
         var name: String? = null
+        var remoteUserId = "11111111-1111-1111-1111-111111111111"
         var confirmed = false
         var emailsSent = 0
         var isOffline = false
@@ -40,7 +42,10 @@ class CloudAuthRepositoryTest {
             if (isOffline) throw IOException("offline")
         }
 
-        private fun signedIn() = AuthReplyDto(accessToken = "token", user = RemoteUserDto(UserMetadataDto(name)))
+        private fun signedIn() = AuthReplyDto(
+            accessToken = "token",
+            user = RemoteUserDto(id = remoteUserId, metadata = UserMetadataDto(name))
+        )
 
         override suspend fun signUp(body: SignUpDto): AuthReplyDto {
             check()
@@ -106,6 +111,7 @@ class CloudAuthRepositoryTest {
 
         assertEquals(AuthResult.Success, repository.confirmCode("A@Mail.kz", "123456"))
         assertEquals("Айгерім", repository.currentUser.first()?.name)
+        assertEquals(api.remoteUserId, users.users.value.single().remoteUserId)
         // Құпия сөз де, хэші де телефонда сақталмайды
         assertEquals("", users.users.value.single().passwordHash)
     }
@@ -122,9 +128,12 @@ class CloudAuthRepositoryTest {
         repository.register("А", "a@mail.kz", "бірінші-1")
         repository.register("А", "a@mail.kz", "екінші-22")
         repository.confirmCode("a@mail.kz", "123456")
+        val localId = session.currentUserId.value
         repository.logout()
 
         assertEquals(AuthResult.Success, repository.login("a@mail.kz", "екінші-22"))
+        assertEquals(localId, session.currentUserId.value)
+        assertEquals(api.remoteUserId, users.users.value.single().remoteUserId)
     }
 
     @Test
@@ -148,6 +157,30 @@ class CloudAuthRepositoryTest {
 
         assertEquals(AuthResult.Success, repository.login("a@mail.kz", "12345678"))
         assertEquals("Айгерім", repository.currentUser.first()?.name)
+    }
+
+    @Test
+    fun `тексерілген Supabase identity бар жергілікті Room аккаунтына байланады`() = runTest {
+        val localId = users.register(
+            UserEntity(
+                name = "Айгерім",
+                email = "a@mail.kz",
+                passwordHash = "old-local-hash",
+                salt = "old-local-salt",
+                createdAt = 1L
+            )
+        )
+        api.password = "12345678"
+        api.name = "Айгерім"
+        api.confirmed = true
+
+        assertEquals(AuthResult.Success, repository.login("a@mail.kz", "12345678"))
+
+        val user = users.findById(localId)
+        assertEquals(localId, session.currentUserId.value)
+        assertEquals(api.remoteUserId, user?.remoteUserId)
+        assertEquals("", user?.passwordHash)
+        assertEquals("", user?.salt)
     }
 
     @Test
@@ -183,9 +216,10 @@ class CloudAuthRepositoryTest {
         val verify = Gson().toJson(VerifyCodeDto("a@mail.kz", "123456"))
         assertEquals("""{"email":"a@mail.kz","token":"123456","type":"email"}""", verify)
         val reply = Gson().fromJson(
-            """{"access_token":"t","user":{"id":"1","identities":[{"id":"1"}],"user_metadata":{"name":"А","sub":"1"}}}""",
+            """{"access_token":"t","user":{"id":"11111111-1111-1111-1111-111111111111","identities":[{"id":"1"}],"user_metadata":{"name":"А","sub":"1"}}}""",
             AuthReplyDto::class.java
         )
         assertEquals("А", reply.user?.metadata?.name)
+        assertEquals("11111111-1111-1111-1111-111111111111", reply.user?.id)
     }
 }
