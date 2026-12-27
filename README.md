@@ -10,7 +10,7 @@
 |---|---|---|---|
 | ![Күй тарихы](docs/screenshots/new/kui-history.png) | ![Менің статистикам](docs/screenshots/new/stats.png) | ![Плейлисттер](docs/screenshots/new/playlists.png) | ![Рецензия](docs/screenshots/new/review.png) |
 
-**APK:** [ТОЛТЫРУ: GitHub Releases сілтемесі]
+**APK:** [Әуен каталогы 1.0](https://github.com/jnlleux/MuzKatalog/releases/tag/v1.0)
 
 ## Мүмкіндіктері
 
