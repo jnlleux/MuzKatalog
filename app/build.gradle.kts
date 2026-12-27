@@ -30,8 +30,8 @@ android {
         applicationId = "kz.student.muzkatalog"
         minSdk = 26 // PBKDF2WithHmacSHA256 мен java.util.Base64 Android 8.0-ден бастап бар
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         // BuildConfig атауы → файлдағы кілт
         mapOf(
             "JAMENDO_CLIENT_ID" to "jamendo.clientId",

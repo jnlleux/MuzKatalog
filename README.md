@@ -10,7 +10,7 @@
 |---|---|---|---|
 | ![Күй тарихы](docs/screenshots/new/kui-history.png) | ![Менің статистикам](docs/screenshots/new/stats.png) | ![Плейлисттер](docs/screenshots/new/playlists.png) | ![Рецензия](docs/screenshots/new/review.png) |
 
-**APK:** [Әуен каталогы 1.0](https://github.com/jnlleux/MuzKatalog/releases/tag/v1.0)
+**APK:** [Әуен каталогы 1.1](https://github.com/jnlleux/MuzKatalog/releases/tag/v1.1)
 
 ## Мүмкіндіктері
 
@@ -54,7 +54,7 @@ WorkManager ──▶ CatalogFillWorker: каталогты толтырады (
 | Бума | Мазмұны |
 |---|---|
 | `data/remote` | Retrofit интерфейсі, DTO, OkHttp баптауы |
-| `data/local` | Room: 16 кесте, 7 DAO, 1 → 5 миграциялары |
+| `data/local` | Room: 17 кесте, 7 DAO, 1 → 8 миграциялары |
 | `data/auth` | Құпия сөзді хэштеу (PBKDF2), сессия |
 | `data/audio` | Музыка файлдарын жүктеу және сақтау |
 | `data/repository` | Репозиторийлер, `safeApiCall` |
