@@ -93,7 +93,7 @@ class CloudAuthRepositoryTest {
     private val session = FakeSessionStore()
     private val savedTracks = FakeSavedTrackDao()
     private val users = FakeUserDao(savedTracks)
-    private val repository = CloudAuthRepository(api, users, savedTracks, FakeAudioStorage(), session, now = { 1L })
+    private val repository = CloudAuthRepository(api, users, FakeAudioStorage(), session, now = { 1L })
 
     @Test
     fun `тек дұрыс код енгізген соң кіреді`() = runTest {

@@ -102,6 +102,31 @@ class AppDatabaseTest {
     }
 
     @Test
+    fun refreshingTrackMetadataDoesNotCascadeDeleteUserData() = runTest {
+        db.userDao().register(testUser("refresh-owner@mail.test"))
+        val playlistId = db.playlistDao().insertPlaylist(
+            PlaylistEntity(userId = USER, name = "Сүйікті", createdAt = 1L)
+        )
+        db.musicDao().insertTracks(listOf(track(1, cachedAt = 1L)))
+        db.playlistDao().addTrack(PlaylistTrackEntity(playlistId, 1L, addedAt = 1L))
+        db.userMusicDao().saveReaction(TrackReactionEntity(USER, 1L, isLiked = true, updatedAt = 1L))
+        db.userMusicDao().recordPlay(USER, track(1), time = 1L)
+
+        // Search refresh and catalog refresh both update the same track row.
+        db.musicDao().insertTracks(listOf(track(1, cachedAt = 2L).copy(name = "Жаңартылған атау")))
+        db.catalogDao().saveBatch(
+            CatalogBatchEntity("refresh-test", 3L),
+            listOf(track(1, cachedAt = 3L).copy(name = "Каталогтағы жаңа атау")),
+            emptyList()
+        )
+
+        assertEquals("Каталогтағы жаңа атау", db.musicDao().getTrack(1L)?.name)
+        assertEquals(1, db.playlistDao().observePlaylistTracks(playlistId).first().size)
+        assertEquals(true, db.userMusicDao().observeReactions(USER).first().single().isLiked)
+        assertEquals(listOf(1L), db.userMusicDao().observeHistory(USER).first().map { it.trackId })
+    }
+
+    @Test
     fun sameRemoteTrackCanOnlyBeSavedOncePerUser() = runTest {
         val userId = db.userDao().register(testUser("unique-download@mail.test"))
         val first = savedTrack(userId, "first-file").copy(remoteId = "jamendo:42")
@@ -209,6 +234,8 @@ class AppDatabaseTest {
         db.reviewDao().saveReview(review(albumId = 10L, rating = 3, userId = second))
         db.savedTrackDao().insert(savedTrack(first, "first-file"))
         db.savedTrackDao().insert(savedTrack(second, "second-file"))
+        db.savedTrackDao().insert(savedTrack(first, "shared-file"))
+        db.savedTrackDao().insert(savedTrack(second, "shared-file"))
 
         val music = db.userMusicDao()
         music.saveReaction(TrackReactionEntity(first, 1L, true, 1L))
@@ -231,7 +258,12 @@ class AppDatabaseTest {
 
         assertEquals("Екінші", db.playlistDao().observePlaylists(second).first().single().name)
         assertEquals(3, db.reviewDao().observeReview(second, 10L).first()?.rating)
-        assertEquals("second-file", db.savedTrackDao().observeAll(second).first().single().fileName)
+        assertEquals(
+            setOf("second-file", "shared-file"),
+            db.savedTrackDao().observeAll(second).first().map { it.fileName }.toSet()
+        )
+        assertEquals(listOf("first-file"), users.pendingFileDeletions().map { it.fileName })
+        assertTrue(db.savedTrackDao().observeAll(second).first().any { it.fileName == "shared-file" })
         assertEquals(1, music.observeHistory(second).first().size)
         assertEquals("Екінші орындаушы", music.observeFollowed(second).first().single().artistName)
     }

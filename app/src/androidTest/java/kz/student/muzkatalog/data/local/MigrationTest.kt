@@ -44,7 +44,14 @@ class MigrationTest {
         }
 
         val db = Room.databaseBuilder(context, AppDatabase::class.java, name)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7
+            )
             .build()
         try {
             val user = UserEntity(name = "Аты", email = "a@mail.kz", passwordHash = "h", salt = "s", createdAt = 1L)
@@ -73,7 +80,7 @@ class MigrationTest {
             db.execSQL("INSERT INTO followed_artists (userId, artistName, imageUrl, followedAt) VALUES (7, 'Орындаушы', NULL, 1), (99, 'Ескі орындаушы', NULL, 2)")
         }
 
-        helper.runMigrationsAndValidate(name, 6, true, MIGRATION_5_6).close()
+        helper.runMigrationsAndValidate(name, 7, true, MIGRATION_5_6, MIGRATION_6_7).close()
         val db = Room.databaseBuilder(context, AppDatabase::class.java, name).build()
         try {
             assertEquals("Менің плейлистім", db.playlistDao().observePlaylists(7L).first().single().name)

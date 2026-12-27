@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import kz.student.muzkatalog.data.local.entity.AlbumEntity
 import kz.student.muzkatalog.data.local.entity.SearchResultEntity
@@ -18,7 +19,7 @@ import kz.student.muzkatalog.domain.model.SearchType
 @Dao
 interface MusicDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertTracks(tracks: List<TrackEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

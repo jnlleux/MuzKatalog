@@ -18,7 +18,7 @@ class LocalAuthRepositoryTest {
     private val users = FakeUserDao(savedTracks)
     private val storage = FakeAudioStorage()
     private val repository =
-        LocalAuthRepository(users, savedTracks, storage, session, PasswordHasher(iterations = 1_000), now = { 1L })
+        LocalAuthRepository(users, storage, session, PasswordHasher(iterations = 1_000), now = { 1L })
 
     @Test
     fun `тіркелген адам бірден кіреді, құпия сөзі ашық сақталмайды`() = runTest {
@@ -75,5 +75,23 @@ class LocalAuthRepositoryTest {
         assertTrue(users.users.value.isEmpty())
         assertEquals(setOf("other"), storage.files)
         assertEquals(2L, savedTracks.rows.value.single().userId)
+    }
+
+    @Test
+    fun `файлды бірден өшіру сәтсіз болса кезек кейін орындалады`() = runTest {
+        repository.register("А", "a@mail.kz", "12345678")
+        val file = "own"
+        savedTracks.insert(SavedTrackEntity(0, 1L, file, "Ән", "", null, null, null, file, 1L))
+        storage.files += file
+        storage.failDelete = true
+
+        assertEquals(AuthResult.Success, repository.deleteAccount("12345678"))
+        assertTrue(users.pendingFileDeletions(10).any { it.fileName == file })
+
+        storage.failDelete = false
+        drainPendingFileDeletions(users, storage)
+
+        assertFalse(file in storage.files)
+        assertTrue(users.pendingFileDeletions(10).isEmpty())
     }
 }

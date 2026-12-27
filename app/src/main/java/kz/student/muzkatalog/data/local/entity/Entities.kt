@@ -92,6 +92,13 @@ data class SavedTrackEntity(
     val addedAt: Long
 )
 
+/** Аккаунт өшірілгеннен кейін файл жүйесінде қалуы мүмкін аудио/мұқабаларды тазалау кезегі. */
+@Entity(tableName = "pending_file_deletions")
+data class PendingFileDeletionEntity(
+    @PrimaryKey val fileName: String,
+    val enqueuedAt: Long
+)
+
 /** Каталогқа кіретін трек. Трек дерегі tracks кестесінде, мұнда бөлімі мен реті ғана. */
 @Entity(tableName = "catalog_tracks", indices = [Index("section")])
 data class CatalogTrackEntity(

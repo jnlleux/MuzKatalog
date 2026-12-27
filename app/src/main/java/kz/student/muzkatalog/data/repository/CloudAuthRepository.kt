@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.Flow
 import kz.student.muzkatalog.data.audio.AudioStorage
 import kz.student.muzkatalog.data.auth.SessionStore
 import kz.student.muzkatalog.data.auth.requireUserId
-import kz.student.muzkatalog.data.local.dao.SavedTrackDao
 import kz.student.muzkatalog.data.local.dao.UserDao
 import kz.student.muzkatalog.data.local.entity.UserEntity
 import kz.student.muzkatalog.data.remote.SupabaseApi
@@ -32,7 +31,6 @@ import retrofit2.Response
 class CloudAuthRepository(
     private val api: SupabaseApi,
     private val dao: UserDao,
-    private val savedTrackDao: SavedTrackDao,
     private val storage: AudioStorage,
     private val session: SessionStore,
     private val now: () -> Long = System::currentTimeMillis
@@ -128,7 +126,7 @@ class CloudAuthRepository(
             when (val reply = requestUnit { api.deleteAccount(token) }) {
                 // Алдымен сервер, содан кейін телефон: сервер өшірмесе, дерек жоғалмайды
                 is Reply.Ok -> {
-                    eraseLocalUser(session.requireUserId(), dao, savedTrackDao, storage, session)
+                    eraseLocalUser(session.requireUserId(), dao, storage, session)
                     AuthResult.Success
                 }
                 is Reply.Failed -> AuthResult.Failed(reply.error)

@@ -17,6 +17,7 @@ import kz.student.muzkatalog.data.local.entity.CatalogBatchEntity
 import kz.student.muzkatalog.data.local.entity.CatalogTrackEntity
 import kz.student.muzkatalog.data.local.entity.PlaylistEntity
 import kz.student.muzkatalog.data.local.entity.PlaylistTrackEntity
+import kz.student.muzkatalog.data.local.entity.PendingFileDeletionEntity
 import kz.student.muzkatalog.data.local.entity.ReviewEntity
 import kz.student.muzkatalog.data.local.entity.SavedTrackEntity
 import kz.student.muzkatalog.data.local.entity.SearchResultEntity
@@ -46,9 +47,10 @@ import kz.student.muzkatalog.data.local.entity.TrendingTrackEntity
         FollowedArtistEntity::class,
         LyricsEntity::class,
         ArtistEntity::class,
-        TrendingTrackEntity::class
+        TrendingTrackEntity::class,
+        PendingFileDeletionEntity::class
     ],
-    version = 6,
+    version = 7,
     // Схема app/schemas ішіне жазылады: келесі нұсқада миграция жазуға керек
     exportSchema = true
 )
@@ -72,7 +74,14 @@ abstract class AppDatabase : RoomDatabase() {
                 "muzkatalog.db"
             )
                 // fallbackToDestructiveMigration қолданбаймыз: ол пайдаланушының дерегін өшіреді
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    MIGRATION_4_5,
+                    MIGRATION_5_6,
+                    MIGRATION_6_7
+                )
                 .build()
     }
 }

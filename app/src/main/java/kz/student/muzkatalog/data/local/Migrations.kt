@@ -200,3 +200,15 @@ internal val MIGRATION_5_6_SQL = listOf(
     "DROP TABLE `followed_artists`",
     "ALTER TABLE `followed_artists_new` RENAME TO `followed_artists`"
 )
+
+/** Аккаунт өшкеннен кейін файл тазалауды қайта іске қосуға мүмкіндік беретін тұрақты кезек. */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS `pending_file_deletions` (
+                `fileName` TEXT NOT NULL, `enqueuedAt` INTEGER NOT NULL,
+                PRIMARY KEY(`fileName`)
+            )"""
+        )
+    }
+}

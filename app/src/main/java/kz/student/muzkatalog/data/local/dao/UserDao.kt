@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import kz.student.muzkatalog.data.local.entity.UserEntity
+import kz.student.muzkatalog.data.local.entity.PendingFileDeletionEntity
 
 @Dao
 interface UserDao {
@@ -71,10 +72,28 @@ interface UserDao {
     @Query("DELETE FROM users WHERE id = :userId")
     suspend fun deleteUser(userId: Long)
 
+    /** Аккаунттан басқа иесі жоқ аудио файлдарын тұрақты кезекке тіркейміз. */
+    @Query(
+        """INSERT OR IGNORE INTO pending_file_deletions (fileName, enqueuedAt)
+           SELECT DISTINCT s.fileName, :time FROM saved_tracks s
+           WHERE s.userId = :userId AND NOT EXISTS (
+               SELECT 1 FROM saved_tracks other
+               WHERE other.fileName = s.fileName AND other.userId != :userId
+           )"""
+    )
+    suspend fun enqueueOrphanedFiles(userId: Long, time: Long)
+
+    @Query("SELECT * FROM pending_file_deletions ORDER BY enqueuedAt LIMIT :limit")
+    suspend fun pendingFileDeletions(limit: Int = 100): List<PendingFileDeletionEntity>
+
+    @Query("DELETE FROM pending_file_deletions WHERE fileName = :fileName")
+    suspend fun acknowledgeFileDeletion(fileName: String)
+
     /** Аккаунт пен оның барлық дерегі бірге өшеді: не бәрі, не ештеңе. */
     @Transaction
-    suspend fun deleteUserWithData(userId: Long) {
+    suspend fun deleteUserWithData(userId: Long, time: Long = System.currentTimeMillis()) {
         // Барлық userId FK-і ON DELETE CASCADE: бір DELETE толық тазалайды.
+        enqueueOrphanedFiles(userId, time)
         deleteUser(userId)
     }
 }

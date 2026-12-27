@@ -8,6 +8,7 @@ import kz.student.muzkatalog.data.audio.ImportedAudio
 import kz.student.muzkatalog.data.local.dao.SavedTrackDao
 import kz.student.muzkatalog.data.local.dao.UserDao
 import kz.student.muzkatalog.data.local.entity.SavedTrackEntity
+import kz.student.muzkatalog.data.local.entity.PendingFileDeletionEntity
 import kz.student.muzkatalog.data.local.entity.UserEntity
 import kz.student.muzkatalog.data.remote.JamendoApi
 import kz.student.muzkatalog.data.remote.dto.JamendoArtistDto
@@ -21,6 +22,7 @@ class FakeAudioStorage : AudioStorage {
     /** «Дискідегі» файлдар. */
     val files = mutableSetOf<String>()
     var isOffline = false
+    var failDelete = false
     var imported: (() -> ImportedAudio?) = { ImportedAudio(newFile(), "Менің әнім", null, 60_000L) }
     private var counter = 0
 
@@ -38,6 +40,7 @@ class FakeAudioStorage : AudioStorage {
     override suspend fun import(uri: String): ImportedAudio? = imported()
     override fun path(fileName: String): String = "/music/$fileName"
     override suspend fun delete(fileName: String) {
+        if (failDelete) throw IOException("offline")
         files -= fileName
     }
 }
@@ -67,6 +70,7 @@ class FakeSavedTrackDao : SavedTrackDao {
 class FakeUserDao(private val savedTracks: FakeSavedTrackDao) : UserDao {
     val users = MutableStateFlow<List<UserEntity>>(emptyList())
     val claimedBy = mutableListOf<Long>()
+    private val queuedFiles = linkedMapOf<String, PendingFileDeletionEntity>()
 
     override suspend fun insert(user: UserEntity): Long {
         if (users.value.any { it.email == user.email }) return -1
@@ -107,7 +111,21 @@ class FakeUserDao(private val savedTracks: FakeSavedTrackDao) : UserDao {
         users.value = users.value.filterNot { it.id == userId }
     }
 
-    override suspend fun deleteUserWithData(userId: Long) {
+    override suspend fun enqueueOrphanedFiles(userId: Long, time: Long) {
+        val own = savedTracks.rows.value.filter { it.userId == userId }.map { it.fileName }.toSet()
+        val other = savedTracks.rows.value.filter { it.userId != userId }.map { it.fileName }.toSet()
+        (own - other).forEach { queuedFiles.putIfAbsent(it, PendingFileDeletionEntity(it, time)) }
+    }
+
+    override suspend fun pendingFileDeletions(limit: Int): List<PendingFileDeletionEntity> =
+        queuedFiles.values.take(limit)
+
+    override suspend fun acknowledgeFileDeletion(fileName: String) {
+        queuedFiles.remove(fileName)
+    }
+
+    override suspend fun deleteUserWithData(userId: Long, time: Long) {
+        enqueueOrphanedFiles(userId, time)
         deleteSavedTracksOf(userId)
         deleteUser(userId)
     }

@@ -40,6 +40,7 @@ import kz.student.muzkatalog.data.repository.ReviewRepository
 import kz.student.muzkatalog.data.repository.ReviewRepositoryImpl
 import kz.student.muzkatalog.data.repository.UserMusicRepository
 import kz.student.muzkatalog.data.repository.UserMusicRepositoryImpl
+import kz.student.muzkatalog.data.repository.drainPendingFileDeletions
 import kz.student.muzkatalog.data.repository.YoutubeFullTrackRepository
 import kz.student.muzkatalog.domain.model.Track
 import kz.student.muzkatalog.player.MediaPreviewPlayer
@@ -69,12 +70,11 @@ class AppContainer(context: Context) {
             CloudAuthRepository(
                 api = NetworkModule.createSupabaseApi(httpClient, BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY),
                 dao = database.userDao(),
-                savedTrackDao = database.savedTrackDao(),
                 storage = audioStorage,
                 session = sessionStore
             )
         } else {
-            LocalAuthRepository(database.userDao(), database.savedTrackDao(), audioStorage, sessionStore)
+            LocalAuthRepository(database.userDao(), audioStorage, sessionStore)
         }
     private val jamendoApi = NetworkModule.createJamendoApi(httpClient)
     private val itunesApi = NetworkModule.createItunesApi(httpClient)
@@ -137,6 +137,10 @@ class AppContainer(context: Context) {
     val waveStation = WaveStation(previewPlayer, catalogRepository, userMusicRepository, appScope) { savedTracks.value }
 
     init {
+        // Аккаунт өшкеннен кейін процесс тоқтаса, қалған файлдарды қайта тазалаймыз.
+        appScope.launch(Dispatchers.IO) {
+            drainPendingFileDeletions(database.userDao(), audioStorage)
+        }
         // Тарих: трек қай беттен қосылса да, осы бір жерде жазылады
         appScope.launch {
             previewPlayer.state
