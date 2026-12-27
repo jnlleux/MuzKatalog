@@ -138,7 +138,7 @@
 ## 7. Figma
 Файл: https://www.figma.com/design/doQIiOu7cU2FJzNAS1rCIv (бет «MuzKatalog»).
 - «1 · Негіздер»: түс айнымалылары (Light / Dark), өлшем/отступ/радиус айнымалылары, 13 мәтін стилі `MuzKatalog/<Material атауы>`, `AppIcon`, мұқаба мысалдары (iTunes). Фон мен аспан – paint style: `backdrop-phone`, `backdrop-tablet`, `wave-sky`, `auth-sky`.
-- «2 · Компоненттер»: 43 компонент және 55 белгіше. «Дала таңы» үшін қосылғандары: Vinyl, WaveHero, MoodChip, PlayerCard, PlayerAction, ShelfCell, QuickTile, InfoCard, GenreTile, HornCover, StatTile, StatBar.
+- «2 · Компоненттер»: 43 компонент және 59 белгіше. «Дала таңы» үшін қосылғандары: Vinyl, WaveHero, MoodChip, PlayerCard, PlayerAction, ShelfCell, QuickTile, InfoCard, GenreTile, HornCover, StatTile, StatBar.
 - «3 · Экрандар және прототип»: 37 экран, басталу нүктесі «Әуен каталогы — прототип».
 - «4 · Қараңғы тема (Dark)»: сол экрандар, оған қоса профиль мен кіру беті (39), прототип «Әуен каталогы — қараңғы тема».
 - «5 · Планшет (Tablet)»: 800×1280 dp, 4 экран, мазмұн 720 dp бағанда.
