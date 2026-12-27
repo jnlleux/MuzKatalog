@@ -28,6 +28,10 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.Forward5
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Replay5
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.outlined.Album
@@ -166,6 +170,8 @@ fun PlayerRoute(
             if (reaction == Reaction.DISLIKE && actions.reaction != Reaction.DISLIKE) onNext()
             viewModel.toggleReaction(reaction)
         },
+        onToggleShuffle = viewModel::toggleShuffle,
+        onToggleRepeat = viewModel::toggleRepeat,
         onToggleAutoplay = viewModel::toggleAutoplay,
         onSpeed = viewModel::setSpeed,
         onToggleLyrics = { showsLyrics = !showsLyrics },
@@ -223,6 +229,8 @@ fun PlayerRoute(
 /** Плеер беті: фоны басты беттікіндей, жоғарыда айналатын табақ, астында басқару мен кезек. */
 @Composable
 fun PlayerScreen(
+    onToggleShuffle: () -> Unit,
+    onToggleRepeat: () -> Unit,
     state: PlayerState,
     waveMode: WaveMode?,
     actions: PlayerActions,
@@ -334,8 +342,18 @@ fun PlayerScreen(
                                 }
                             }
                             if (state.isVideo && state.hasError) FailedNote(muted, onRetry, onOpenYoutube)
-                            SeekBar(state, ink, muted, onSeek)
-                            if (!isCompact) Controls(state, onPrevious, onTogglePause, onNext)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconToggleButton(settings.shuffle, { onToggleShuffle() }) {
+                                    Icon(Icons.Filled.Shuffle, stringResource(R.string.player_shuffle),
+                                        tint = if (settings.shuffle) MaterialTheme.colorScheme.primary else muted)
+                                }
+                                Box(Modifier.weight(1f)) { SeekBar(state, ink, muted, onSeek) }
+                                IconToggleButton(settings.repeatOne, { onToggleRepeat() }) {
+                                    Icon(Icons.Filled.RepeatOne, stringResource(R.string.player_repeat_one),
+                                        tint = if (settings.repeatOne) MaterialTheme.colorScheme.primary else muted)
+                                }
+                            }
+                            Controls(state, onPrevious, onTogglePause, onNext, onSeek, isCompact)
                             Spacer(Modifier.height(Spacing.s))
                             PlayerActionBar(
                                 actions = actions,
@@ -522,21 +540,41 @@ private fun GlassCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Controls(state: PlayerState, onPrevious: () -> Unit, onTogglePause: () -> Unit, onNext: () -> Unit) {
+private fun Controls(
+    state: PlayerState,
+    onPrevious: () -> Unit,
+    onTogglePause: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Long) -> Unit,
+    compact: Boolean
+) {
+    val canSeek = !state.hasError && !state.isLoading && state.durationMs > 0
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onPrevious, modifier = Modifier.size(Spacing.avatar)) {
+        if (!compact) IconButton(onClick = onPrevious, modifier = Modifier.size(Spacing.avatar)) {
             Icon(
                 Icons.Filled.SkipPrevious,
                 contentDescription = stringResource(R.string.player_previous),
                 modifier = Modifier.size(Spacing.starInput)
             )
         }
-        PlayButton(state, onTogglePause)
-        IconButton(onClick = onNext, enabled = state.hasNext, modifier = Modifier.size(Spacing.avatar)) {
+        IconButton(
+            onClick = { onSeek((state.positionMs - 5_000L).coerceAtLeast(0L)) },
+            enabled = canSeek && state.positionMs > 0
+        ) {
+            Icon(Icons.Filled.Replay5, stringResource(R.string.player_back_five))
+        }
+        if (!compact) PlayButton(state, onTogglePause)
+        IconButton(
+            onClick = { onSeek((state.positionMs + 5_000L).coerceAtMost(state.durationMs)) },
+            enabled = canSeek && state.positionMs < state.durationMs
+        ) {
+            Icon(Icons.Filled.Forward5, stringResource(R.string.player_forward_five))
+        }
+        if (!compact) IconButton(onClick = onNext, enabled = state.hasNext, modifier = Modifier.size(Spacing.avatar)) {
             Icon(
                 Icons.Filled.SkipNext,
                 contentDescription = stringResource(R.string.player_next),
